@@ -46,6 +46,19 @@
       if (C.curso && C.curso.nome) document.getElementById("nomeCurso").textContent = C.curso.nome;
       if (C.entrega) document.getElementById("entrega").textContent = C.entrega;
 
+      // A Hotmart manda para obrigado.html?estado=pendente quando o pagamento ainda não foi feito (ex.: referência Multibanco)
+      if (new URLSearchParams(location.search).get("estado") === "pendente") {
+        document.title = "Falta só o pagamento · " + ((C.curso && C.curso.nome) || "");
+        document.querySelector(".thanks__icon").textContent = "⏳";
+        document.querySelector("h1").textContent = "Falta só concluir o pagamento!";
+        document.querySelector(".lead").innerHTML = "A tua inscrição no curso <strong></strong> está reservada.";
+        document.querySelector(".lead strong").textContent = (C.curso && C.curso.nome) || "";
+        document.querySelector(".thanks__box ol").innerHTML =
+          "<li><strong>Paga a referência Multibanco</strong> que recebeste por email (no multibanco ou no homebanking). Tens até à data indicada na referência.</li>" +
+          "<li>Assim que o pagamento for confirmado, recebes no teu email o acesso à área de membros.</li>" +
+          "<li>Não encontras o email? Procura também nas pastas <em>Spam</em> e <em>Promoções</em>.</li>";
+      }
+
       // Só PageView. A compra (Purchase) é registada pela integração do Meta Pixel na Hotmart,
       // que só a envia quando o pagamento é aprovado (importante no Multibanco).
       if (!C.metaPixelId) return;
