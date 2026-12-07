@@ -179,6 +179,23 @@
 
   const payLine = () => (C.pagamentos ? `<p class="payline">🔒 ${esc(C.pagamentos)}</p>` : "");
 
+  // Conta material → venda → lucro por peça (só linhas com os dois valores preenchidos).
+  const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
+  const ganhoBox = (g) => {
+    const rows = ((g && g.pecas) || []).filter((p) => typeof p.material === "number" && typeof p.venda === "number" && p.venda > p.material);
+    if (!rows.length) return "";
+    return `<div class="ganho">
+        <h2 class="ganho__t">${esc(g.titulo)}</h2>
+        <table>
+          <thead><tr><th scope="col">Peça</th><th scope="col">Material</th><th scope="col">Venda</th><th scope="col">Lucro</th></tr></thead>
+          <tbody>${rows
+            .map((p) => `<tr><th scope="row">${esc(p.peca)}</th><td>${euro(p.material)}</td><td>${euro(p.venda)}</td><td><strong>${euro(p.venda - p.material)}</strong></td></tr>`)
+            .join("")}</tbody>
+        </table>
+        ${g.nota ? `<p class="ganho__nota">${esc(g.nota)}</p>` : ""}
+      </div>`;
+  };
+
   const VIEWS = {
     intro() {
       const A = C.abertura;
@@ -186,6 +203,7 @@
         <div class="intro">
           <h1>${esc(A.titulo)}</h1>
           ${A.texto.map((p) => `<p>${esc(p)}</p>`).join("")}
+          ${ganhoBox(A.ganho)}
           ${pic("capa-inicio.webp", "1024/1535", "Mesa Posta de Cordão: aprende a criar peças lindas e decorativas", true)}
           <button class="btn btn--big" data-next>${esc(A.botao)}</button>
           <div class="hello">

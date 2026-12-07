@@ -38,11 +38,24 @@ window.QUIZ_CONFIG = {
 
   // ---------- Etapa 1: abertura ----------
   abertura: {
-    titulo: "Mesa Posta de Cordão 🤎 Aprende a fazer peças lindas e a ganhar dinheiro com elas",
+    // Promessa de ganho sem valor por mês: só põe um número se o puderes provar (vendas tuas ou de alunas).
+    titulo: "Faz peças de mesa posta em cordão e transforma-as num rendimento extra, a partir de casa 🤎",
     texto: [
-      "Sousplats, bases de copo e caminhos de mesa feitos à mão, com aquele toque artesanal que deixa qualquer mesa sofisticada.",
-      "Servem para almoços, jantares de família, datas especiais e para decorar a casa. E, para quem quiser, podem tornar-se um rendimento extra todos os meses, a trabalhar a partir de casa. ✨",
+      "Sousplats, individuais e caminhos de mesa feitos à mão gastam poucos euros de material e vendem-se como peças de decoração, para casas, restaurantes e presentes.",
+      "Eu ensino-te a fazê-las com acabamento de loja e a vendê-las: que preço pôr, onde encontrar clientes e como mostrar as tuas peças nas redes. ✨",
     ],
+
+    // Conta por peça, mostrada logo a seguir ao texto. Aparece só com pelo menos uma linha preenchida.
+    // TODO: põe os valores REAIS (em euros): quanto gastas de material e por quanto vendes cada peça.
+    ganho: {
+      titulo: "Quanto fica para ti em cada peça",
+      pecas: [
+        { peca: "Sousplat", material: null, venda: null },          // TODO, ex.: material: 2.5, venda: 12
+        { peca: "Individual", material: null, venda: null },        // TODO
+        { peca: "Caminho de mesa", material: null, venda: null },   // TODO
+      ],
+      nota: "Preços a que eu vendo as minhas peças. O que ganhas depende de quantas vendes e do preço que puseres.",
+    },
     // TODO: conta a tua história real (há quanto tempo fazes, como começaste a vender…)
     apresentacao:
       "Olá, sou a Cida 🌸 Tenho 45 anos e sou apaixonada por mesas postas. Faço as minhas peças em cordão à mão e quero mostrar-te, passo a passo, como fazer as tuas, para a tua casa ou para vender.",

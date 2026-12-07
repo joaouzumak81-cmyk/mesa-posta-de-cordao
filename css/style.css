@@ -326,6 +326,21 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .faq details p { margin: 8px 0 0; }
 .creator + .copy { margin-top: 14px; }
 
+/* ---------- Conta de ganho por peça (abertura) ---------- */
+.ganho {
+  margin: 22px 0 4px; padding: 18px 16px 14px; border-radius: 18px;
+  border: 6px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
+}
+.ganho__t { font-size: 20px; margin-bottom: 10px; }
+.ganho table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ganho th, .ganho td { padding: 9px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+.ganho thead th { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.ganho th:first-child { text-align: left; }
+.ganho tbody th { font-weight: 600; }
+.ganho tbody tr:last-child > * { border-bottom: 0; }
+.ganho td strong { color: var(--oliva); font-size: 17px; }
+.ganho__nota { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
 /* ---------- Computador (ecrãs largos) ----------
  * A página fica como um individual pousado numa mesa de linho.
  * Abertura e oferta: duas colunas (texto e botão à esquerda, foto à direita).
@@ -356,7 +371,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: 64px; align-items: start; padding-top: 0;
   }
   .intro > * { grid-column: 1; }
-  .intro > .pic:first-of-type { grid-column: 2; grid-row: 1 / span 6; margin: 0; }
+  .intro > .pic:has(~ .hello) { grid-column: 2; grid-row: 1 / span 6; margin: 0; }
   .intro h1 { font-size: 40px; }
   .intro > .intro__cta { text-align: left; }
   .intro > p { font-size: 18px; max-width: 34em; }
