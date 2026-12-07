@@ -55,7 +55,7 @@
   const pic = (name, ratio, alt = "", eager = false) =>
     `<div class="pic" style="aspect-ratio:${ratio}">` +
     `<span class="pic__ph" data-ini="${esc((alt || "").trim().charAt(0))}">${esc(name)}</span>` +
-    `<img src="img/${esc(name)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('is-missing');this.remove()">` +
+    `<img src="img/${esc(name)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.parentNode.classList.add('is-missing');this.remove()">` +
     `</div>`;
 
   // Vídeo sempre sem som: muted, sem controlos, em repetição. Só toca quando está no ecrã.
@@ -254,6 +254,28 @@
     syncReels($app);
     if (AFTER[step.type]) AFTER[step.type](step);
     track("quiz_step", { step: step.id, n: current + 1 });
+    aquecer(current);
+  }
+
+  // Descarrega em segundo plano as imagens (e capas dos vídeos) das 2 etapas seguintes,
+  // para já estarem prontas quando a pessoa avança.
+  const aquecidas = new Set();
+  function aquecer(i) {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+    idle(() => {
+      let html = "";
+      for (let k = i + 1; k <= i + 2 && k < STEPS.length; k++) {
+        try { html += VIEWS[STEPS[k].type](STEPS[k]); } catch (_) {}
+      }
+      if (STEPS.slice(i + 1, i + 3).some((s) => s.type === "chat")) html += JSON.stringify(C.chat || "").replace(/"([\w.-]+\.(?:webp|jpg|png))"/g, "img/$1 ");
+      (html.match(/img\/[\w.-]+\.(?:webp|jpg|png)/g) || []).forEach((src) => {
+        if (aquecidas.has(src)) return;
+        aquecidas.add(src);
+        const im = new Image();
+        im.decoding = "async";
+        im.src = src;
+      });
+    });
   }
 
   /* ---------- Jogo da banca ---------- */
