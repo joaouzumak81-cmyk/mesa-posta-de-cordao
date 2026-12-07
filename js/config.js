@@ -120,7 +120,7 @@ window.QUIZ_CONFIG = {
         cida: [
           "Olha peças como estas, que vais aprender a fazer 👇",
           { foto: "peca-branco-dourado.webp", legenda: "Sousplat em crochê, branco e dourado" },
-          { video: "video-mesa-verde.mp4", inicio: 2.5, legenda: "Mesa posta com sousplats em crochê" },
+          { foto: "caminho-natal.webp", legenda: "Caminho de mesa de Natal em crochê" },
           "Ensino-te duas técnicas: crochê com cordão, ponto a ponto, e cordão enrolado em espiral e fixado com cola quente.",
           "No fim, um acabamento bem feito e tens uma peça com ar de loja.",
         ],
