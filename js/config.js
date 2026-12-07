@@ -112,7 +112,7 @@ window.QUIZ_CONFIG = {
     },
 
     // Ecrã 5: conversa com a Cida. Cada bloco: mensagens dela e a resposta rápida que a cliente toca.
-    // Uma mensagem pode ser uma foto { foto: "x.webp", legenda: "…" } ou um vídeo sem som { video: "x.mp4", legenda: "…" } (em public/img/).
+    // Uma mensagem pode ser uma foto { foto: "x.webp", legenda: "…" } ou um vídeo sem som { video: "x.mp4", legenda: "…", inicio: 0 } (em public/img/).
     // As fotos e vídeos atuais são de OUTRAS ARTESÃS (com autorização): o texto diz "peças como estas", não "fiz isto",
     // e a legenda diz de quem é. Quando tiveres fotos reais da Cida, troca-as e podes mudar o texto para "esta fiz eu".
     chat: [
@@ -121,7 +121,7 @@ window.QUIZ_CONFIG = {
         cida: [
           "Olha peças como estas, que vais aprender a fazer 👇",
           { foto: "peca-branco-dourado.webp", legenda: "Sousplat em crochê, branco e dourado · foto de outra artesã" },
-          { foto: "peca-dourada.webp", legenda: "Sousplats em cordão dourado · foto de outra artesã" },
+          { video: "video-mesa-verde.mp4", inicio: 2.5, legenda: "Mesa posta com sousplats em crochê · vídeo de outra artesã" },
           "Ensino-te duas técnicas: crochê com cordão, ponto a ponto, e cordão enrolado em espiral e fixado com cola quente.",
           "No fim, um acabamento bem feito e tens uma peça com ar de loja.",
         ],
@@ -216,12 +216,12 @@ window.QUIZ_CONFIG = {
     // TODO: só se for verdade, ex.: { p: "Por quanto tempo tenho acesso?", r: "Para sempre: o acesso é vitalício." },
   ],
 
-  // Fotos (.webp) e vídeos sem som (.mp4) em public/img/. Um item pode ser { src, nota } para pôr uma etiqueta na peça.
+  // Fotos (.webp) e vídeos sem som (.mp4) em public/img/. Um item pode ser { src, nota } para pôr uma etiqueta na peça, ou { src, inicio: 2 } para saltar os primeiros segundos de um vídeo.
   // As atuais são de outras artesãs, com autorização (diz-o galeriaNota). As de IA levam a etiqueta "Ilustração".
   galeria: [
-    "video-azul-dourado.mp4", "peca-branco-dourado.webp", "peca-flor.webp",
-    "video-caminho-natal.mp4", "peca-bege.webp", "peca-branca-pilha.webp",
-    "peca-coracoes.webp", "base-copo.webp", "peca-dourada.webp",
+    "video-azul-dourado.mp4", "peca-branco-dourado.webp", "video-mesa-natal.mp4", "peca-flor.webp",
+    "video-caminho-natal.mp4", "peca-bege.webp", "video-bengala-natal.mp4", "peca-branca-pilha.webp",
+    "video-verde-azulado.mp4", "peca-coracoes.webp", "base-copo.webp", "peca-dourada.webp",
     { src: "ano-novo-2.webp", nota: "Ilustração" }, { src: "ano-novo-1.webp", nota: "Ilustração" },
   ],
   galeriaNota: "Peças de artesãs que nos deixaram partilhar o seu trabalho, para te inspirar. As marcadas como ilustração foram geradas por computador.",

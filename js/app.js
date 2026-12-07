@@ -61,13 +61,18 @@
   // Vídeo sempre sem som: muted, sem controlos, em repetição. Só toca quando está no ecrã.
   const isVid = (n) => /.mp4$/i.test(n);
   const vidSrc = (n) => (/^https?:/.test(n) ? n : "img/" + n);
-  const clip = (name, ratio, alt = "") =>
+  // inicio: segundos a saltar no começo (ex.: vídeo que abre com ecrã preto). Só carrega quando aparece no ecrã.
+  const clip = (name, ratio, alt = "", inicio = 0) =>
     `<div class="pic pic--vid" style="aspect-ratio:${ratio}">` +
-    `<video src="${esc(vidSrc(name))}#t=0.1" muted loop playsinline preload="metadata" aria-label="${esc(alt)}" disablepictureinpicture onerror="this.parentNode.remove()"></video>` +
+    `<video src="${esc(vidSrc(name))}#t=${inicio || 0.1}" data-inicio="${inicio || 0}" muted loop playsinline preload="none" aria-label="${esc(alt)}" disablepictureinpicture onerror="this.parentNode.remove()"></video>` +
     `</div>`;
+  const startAt = (v) => {
+    const t = +v.dataset.inicio || 0;
+    if (t) v.addEventListener("timeupdate", () => { if (v.currentTime < t) v.currentTime = t; });
+  };
   const autoplayClips = (root) => {
     const vids = root.querySelectorAll("video[muted], .pic--vid video, .bubble--foto video");
-    vids.forEach((v) => { v.muted = true; v.defaultMuted = true; });
+    vids.forEach((v) => { v.muted = true; v.defaultMuted = true; startAt(v); });
     if (!("IntersectionObserver" in window)) return vids.forEach((v) => v.play().catch(() => {}));
     const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.35 });
     vids.forEach((v) => io.observe(v));
@@ -505,7 +510,7 @@
                   .map((g) => {
                     const it = typeof g === "string" ? { src: g } : g;
                     const alt = "Peça de mesa posta em cordão";
-                    const tile = isVid(it.src) ? clip(it.src, "4/5", alt) : pic(it.src, "4/5", alt);
+                    const tile = isVid(it.src) ? clip(it.src, "4/5", alt, it.inicio) : pic(it.src, "4/5", alt);
                     return it.nota ? tile.replace('<div class="pic', `<div data-nota="${esc(it.nota)}" class="pic`) : tile;
                   })
                   .join("")}</div>
@@ -627,12 +632,12 @@
           b.classList.add("bubble--foto");
           b.innerHTML =
             (msg.video
-              ? `<video src="${esc(vidSrc(msg.video))}#t=0.1" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-label="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()"></video>`
+              ? `<video src="${esc(vidSrc(msg.video))}#t=${msg.inicio || 0.1}" data-inicio="${msg.inicio || 0}" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-label="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()"></video>`
               : `<img src="img/${esc(msg.foto)}" alt="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()">`) +
             (msg.legenda ? `<figcaption>${esc(msg.legenda)}</figcaption>` : "");
           const media = b.querySelector("img, video");
           media.addEventListener(msg.video ? "loadeddata" : "load", () => log.scrollTop = log.scrollHeight);
-          if (msg.video) { media.muted = true; media.play().catch(() => {}); }
+          if (msg.video) { media.muted = true; startAt(media); media.play().catch(() => {}); }
         } else b.textContent = msg;
         log.appendChild(b);
         log.scrollTop = log.scrollHeight;
