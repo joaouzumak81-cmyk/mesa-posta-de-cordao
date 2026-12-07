@@ -61,10 +61,12 @@
   // Vídeo sempre sem som: muted, sem controlos, em repetição. Só toca quando está no ecrã.
   const isVid = (n) => /.mp4$/i.test(n);
   const vidSrc = (n) => (/^https?:/.test(n) ? n : "img/" + n);
+  // Capa de cada vídeo: img/<nome do vídeo>.webp (um frame do próprio vídeo), para não aparecer ecrã preto enquanto carrega
+  const vidPoster = (n) => (/^https?:/.test(n) ? "" : ` poster="img/${esc(n.replace(/.mp4$/i, ".webp"))}"`);
   // inicio: segundos a saltar no começo (ex.: vídeo que abre com ecrã preto). Só carrega quando aparece no ecrã.
   const clip = (name, ratio, alt = "", inicio = 0) =>
     `<div class="pic pic--vid" style="aspect-ratio:${ratio}">` +
-    `<video src="${esc(vidSrc(name))}#t=${inicio || 0.1}" data-inicio="${inicio || 0}" muted loop playsinline preload="none" aria-label="${esc(alt)}" disablepictureinpicture onerror="this.parentNode.remove()"></video>` +
+    `<video src="${esc(vidSrc(name))}#t=${inicio || 0.1}"${vidPoster(name)} data-inicio="${inicio || 0}" muted loop playsinline preload="none" aria-label="${esc(alt)}" disablepictureinpicture onerror="this.parentNode.remove()"></video>` +
     `</div>`;
   const startAt = (v) => {
     const t = +v.dataset.inicio || 0;
@@ -406,7 +408,7 @@
       return `
         <h2 class="q">${esc(F.videoTitulo || "")}</h2>
         <div class="vsl">
-          <video id="vsl" src="${esc(vidSrc(F.video))}#t=0.1" muted autoplay loop playsinline preload="auto" disablepictureinpicture></video>
+          <video id="vsl" src="${esc(vidSrc(F.video))}#t=0.1"${vidPoster(F.video)} muted autoplay loop playsinline preload="auto" disablepictureinpicture></video>
         </div>
         ${F.videoNota ? `<p class="media-note">${esc(F.videoNota)}</p>` : ""}
         ${btnNext("Continuar", 'id="vslNext" hidden')}`;
@@ -419,20 +421,20 @@
         <h2 class="q">${esc(N.titulo)}</h2>
         <ul class="nolist">${N.itens.map((t) => `<li><span class="nolist__x" aria-hidden="true">✕</span><span>${esc(t)}</span></li>`).join("")}</ul>
         <p class="nolist__yes">Só precisas de cordão, uma agulha de crochê ou cola quente, e vontade de aprender. ✨</p>
-        ${btnNext("Entender como funciona")}`;
+        ${btnNext("Ver como funciona")}`;
     },
 
     // 4. Métodos antigos × método da Cida
     method() {
       const M = F.metodo || {};
       return `
-        <h2 class="q">Esquece o que já tentaste</h2>
+        <h2 class="q">Há três maneiras de ter peças assim na tua mesa</h2>
         <div class="vs">
           ${(F.inimigos || [])
             .map((e) => `<div class="vs__old"><strong><s>${esc(e.t)}</s></strong><span>${esc(e.d)}</span></div>`)
             .join("")}
           <div class="vs__new">
-            <p class="vs__tag">A alternativa</p>
+            <p class="vs__tag">A que te ensino</p>
             <strong>${esc(M.nome)}</strong>
             <span>${esc(M.d)}</span>
           </div>
@@ -504,7 +506,7 @@
         <div class="voucher" id="voucher">
           <div class="voucher__front">
             <p class="voucher__k">O teu acesso ao curso</p>
-            <p class="voucher__hint">Toca para revelar o teu preço</p>
+            <p class="voucher__hint">Curso completo${C.bonus && C.bonus.length ? ` + ${C.bonus.length} bónus` : ""}</p>
             <button type="button" class="btn btn--cta voucher__btn" id="voucherBtn">Revelar o meu preço</button>
           </div>
           <div class="voucher__back" hidden>
@@ -531,7 +533,9 @@
         </div>`;
       return `
         <div class="offer-top">
-          <h1>Está tudo pronto para começares 🤎</h1>
+          <h1>Aprende a fazer e a vender as tuas peças de cordão</h1>
+          <p class="offer-top__price">Tudo por <strong>${esc(C.preco)}</strong>, pagamento único.</p>
+          <a class="btn btn--big btn--cta js-cta" data-plano="curso-topo" href="${esc(checkoutLink(C.checkoutUrl))}">Quero o curso</a>
           ${
             t.lucro > 0
               ? `<p class="offer--mini__sim">Na tua simulação, com ${t.pecas} ${t.pecas === 1 ? "peça" : "peças"}, ficavas com <strong>${euro(t.lucro)}</strong>.${
@@ -542,8 +546,9 @@
         </div>
 
         <div class="block">
-          <h2>O que recebes logo a seguir à compra</h2>
+          <h2>O que vais aprender</h2>
           ${checks(C.aprender)}
+          ${C.incluiCurso && C.incluiCurso.length ? `<h3 class="block__sub">Como é o curso</h3>${checks(C.incluiCurso)}` : ""}
           ${
             C.bonus && C.bonus.length
               ? `<ul class="bonus-list">${C.bonus
@@ -686,7 +691,7 @@
           b.classList.add("bubble--foto");
           b.innerHTML =
             (msg.video
-              ? `<video src="${esc(vidSrc(msg.video))}#t=${msg.inicio || 0.1}" data-inicio="${msg.inicio || 0}" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-label="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()"></video>`
+              ? `<video src="${esc(vidSrc(msg.video))}#t=${msg.inicio || 0.1}"${vidPoster(msg.video)} data-inicio="${msg.inicio || 0}" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-label="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()"></video>`
               : `<img src="img/${esc(msg.foto)}" alt="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()">`) +
             (msg.legenda ? `<figcaption>${esc(msg.legenda)}</figcaption>` : "");
           const media = b.querySelector("img, video");

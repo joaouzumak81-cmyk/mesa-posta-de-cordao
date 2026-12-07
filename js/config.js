@@ -82,7 +82,7 @@ window.QUIZ_CONFIG = {
   // O título e a nota do ecrã 1 são abertura.titulo e abertura.tituloNota, acima.
   funil: {
     // Ecrã 1
-    sub: "Sem máquinas, sem ateliê e sem experiência: só cordão, uma agulha de crochê ou cola quente, e as tuas mãos.",
+    sub: "Começas com um rolo de cordão e uma agulha de crochê ou uma pistola de cola quente. Não precisas de experiência nem de máquinas.",
     deslizar: "Desliza para começar",
 
     // Ecrã 2: mini-vídeo. Vazio = o ecrã é saltado. Ficheiro em public/img/ ou link direto para um .mp4.
@@ -107,8 +107,8 @@ window.QUIZ_CONFIG = {
       { t: "Revender produtos de catálogo", d: "Margem pequena e peças iguais às de toda a gente." },
     ],
     metodo: {
-      nome: "Método Espiral de Cordão", // TODO
-      d: "Duas técnicas, passo a passo: crochê com cordão e cordão enrolado em espiral com cola quente. Peças com ar de loja, feitas na mesa da cozinha.",
+      nome: "Fazer as tuas, com a Cida", // TODO: se o curso tiver um nome para o método, põe-o aqui
+      d: "Duas técnicas, passo a passo: crochê com cordão e cordão enrolado em espiral com cola quente. Cada peça gasta poucos euros de material e fica com ar de loja.",
     },
 
     // Ecrã 5: conversa com a Cida. Cada bloco: mensagens dela e a resposta rápida que a cliente toca.
@@ -191,11 +191,14 @@ window.QUIZ_CONFIG = {
   // Primeiro o que ela vai conseguir fazer; no fim, as condições do curso.
   aprender: [
     "Sousplats, individuais, caminhos de mesa, argolas e peças com flores",
-    "Montagem e acabamento perfeito",
-    "Cores e personalização",
-    "Como fazer peças que duram anos",
-    "Como vender as tuas peças",
-    "Ideias de posts e reels para atrair clientes",
+    "Crochê com cordão e cordão colado com cola quente, do primeiro ponto ao acabamento",
+    "Cores e combinações para cada estilo de mesa",
+    "Que cordão e que cola usar para as peças durarem",
+    "Que preço pôr e onde vender: amigas, feiras e redes sociais",
+    "Ideias de posts e reels para mostrar as tuas peças",
+  ],
+  // Como é o curso. TODO: confirma cada linha (acesso vitalício, certificado e grupo VIP só se existirem).
+  incluiCurso: [
     "Videoaulas passo a passo",
     "Acesso vitalício",
     "Certificado de conclusão",
@@ -216,6 +219,8 @@ window.QUIZ_CONFIG = {
 
   // Perguntas frequentes, antes do último botão. Só respostas verdadeiras.
   faq: [
+    { p: "Quanto gasto em material para começar?", r: "Cerca de 25 € para as primeiras peças: cordão, pistola de cola quente e uma agulha de crochê. São estimativas, os preços variam de loja para loja." },
+    { p: "Nunca fiz crochê. Consigo acompanhar?", r: "Sim. As aulas mostram cada peça passo a passo, desde o primeiro ponto. E a técnica do cordão colado nem usa agulha." }, // TODO: confirma que as aulas começam do zero
     { p: "Como recebo o acesso?", r: "Logo após o pagamento ser confirmado, recebes um email da Hotmart com o acesso à área de membros." },
     { p: "Consigo ver as aulas no telemóvel?", r: "Sim. Vês no telemóvel, no tablet ou no computador, pelo navegador ou pela app da Hotmart." },
     { p: "Posso pagar por Multibanco?", r: "Sim. Recebes uma referência por email e, assim que a pagares, o acesso chega ao teu email." },

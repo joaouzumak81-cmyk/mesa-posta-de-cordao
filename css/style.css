@@ -602,3 +602,9 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .reel--2 { grid-template-columns: 1fr 1fr; }
 .reel--1 { max-width: 320px; margin-left: auto; margin-right: auto; }
 @media (min-width: 960px) { .reel { max-width: 560px; margin-left: auto; margin-right: auto; } }
+
+/* oferta: preço e botão logo no topo */
+.offer-top__price { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
+.offer-top__price strong { color: var(--ink); }
+.offer-top .btn { margin-top: 16px; }
+.block__sub { margin: 22px 0 6px; font-size: 19px; }
