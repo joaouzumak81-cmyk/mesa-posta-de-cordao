@@ -575,3 +575,24 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 @media (min-width: 960px) {
   .block--galeria .scroller { grid-auto-columns: calc((100% - 20px) / 3); margin: 16px 0 0; padding: 0 0 6px; }
 }
+
+/* galeria em carrossel: setas e pontos */
+.carousel { position: relative; }
+.carousel .scroller { scroll-behavior: smooth; }
+.carousel .scroller:focus-visible { outline: 3px solid var(--cta); outline-offset: 4px; border-radius: var(--radius); }
+.carousel__btn {
+  position: absolute; top: 50%; z-index: 2; width: 40px; height: 40px; margin-top: -17px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: var(--ink);
+  background: rgba(255, 253, 248, .94); box-shadow: 0 4px 14px rgba(31, 42, 31, .18); transition: opacity .2s;
+}
+.carousel__btn--prev { left: -6px; }
+.carousel__btn--next { right: -6px; }
+.carousel__btn:disabled { opacity: 0; pointer-events: none; }
+.carousel__btn:focus-visible { outline: 3px solid var(--cta); outline-offset: 2px; }
+.carousel__dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.carousel__dots i { width: 7px; height: 7px; border-radius: 999px; background: var(--line); transition: width .25s, background .25s; }
+.carousel__dots i.on { width: 20px; background: var(--cta); }
+@media (min-width: 960px) {
+  .carousel__btn--prev { left: -20px; }
+  .carousel__btn--next { right: -20px; }
+}

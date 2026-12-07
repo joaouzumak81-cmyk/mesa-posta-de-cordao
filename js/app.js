@@ -73,6 +73,51 @@
     vids.forEach((v) => io.observe(v));
   };
 
+  // Galeria: setas, pontos e passagem automática (pára quando a pessoa toca ou passa o rato)
+  const carousel = (root) => {
+    if (!root) return;
+    const sc = root.querySelector(".scroller");
+    const items = [...sc.children];
+    const dots = [...root.parentNode.querySelectorAll(".carousel__dots i")];
+    const prev = root.querySelector(".carousel__btn--prev");
+    const next = root.querySelector(".carousel__btn--next");
+    // posição de cada peça dentro da galeria (o ponto onde ela encaixa)
+    const pos = (i) => (i <= 0 ? 0 : items[i].offsetLeft - sc.offsetLeft);
+    const idx = () => {
+      let best = 0;
+      items.forEach((_, i) => { if (Math.abs(pos(i) - sc.scrollLeft) < Math.abs(pos(best) - sc.scrollLeft)) best = i; });
+      return best;
+    };
+    const atEnd = () => sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 4;
+    const go = (i) => sc.scrollTo({ left: pos(Math.min(items.length - 1, Math.max(0, i))), behavior: reduceMotion ? "auto" : "smooth" });
+    const sync = () => {
+      const i = atEnd() ? items.length - 1 : idx();
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      prev.disabled = sc.scrollLeft < 4;
+      next.disabled = atEnd();
+    };
+    prev.addEventListener("click", () => { stop(); go(idx() - 1); });
+    next.addEventListener("click", () => { stop(); go(idx() + 1); });
+    sc.addEventListener("scroll", sync, { passive: true });
+    sc.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); stop(); go(idx() + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stop(); go(idx() - 1); }
+    });
+    let timer = null;
+    const stop = () => { clearInterval(timer); timer = null; };
+    ["pointerdown", "wheel", "touchstart", "focusin"].forEach((ev) => sc.addEventListener(ev, stop, { passive: true }));
+    root.addEventListener("mouseenter", stop);
+    if (!reduceMotion) {
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !timer && !root.dataset.touched) timer = setInterval(() => (atEnd() ? go(0) : go(idx() + 1)), 3200);
+        else if (!e.isIntersecting) stop();
+      }, { threshold: 0.5 });
+      io.observe(sc);
+      ["pointerdown", "wheel", "touchstart", "focusin", "mouseenter"].forEach((ev) => (ev === "mouseenter" ? root : sc).addEventListener(ev, () => (root.dataset.touched = "1"), { passive: true }));
+    }
+    sync();
+  };
+
   const checks = (items) => `<ul class="checklist">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 150) : ms));
@@ -454,7 +499,9 @@
           C.galeria && C.galeria.length
             ? `<div class="block block--galeria">
                 <h2>Peças como as que vais aprender a fazer</h2>
-                <div class="scroller">${C.galeria
+                <div class="carousel">
+                <button type="button" class="carousel__btn carousel__btn--prev" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <div class="scroller" tabindex="0" aria-label="Galeria de peças">${C.galeria
                   .map((g) => {
                     const it = typeof g === "string" ? { src: g } : g;
                     const alt = "Peça de mesa posta em cordão";
@@ -462,6 +509,9 @@
                     return it.nota ? tile.replace('<div class="pic', `<div data-nota="${esc(it.nota)}" class="pic`) : tile;
                   })
                   .join("")}</div>
+                <button type="button" class="carousel__btn carousel__btn--next" aria-label="Seguinte"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+                <div class="carousel__dots" aria-hidden="true">${C.galeria.map(() => "<i></i>").join("")}</div>
                 ${C.galeriaNota ? `<p class="media-note">${esc(C.galeriaNota)}</p>` : ""}
               </div>`
             : ""
@@ -661,6 +711,7 @@
 
     offer() {
       autoplayClips($app);
+      carousel($app.querySelector(".carousel"));
       if (window.fbq) window.fbq("track", "ViewContent", { content_name: C.curso.nome });
       $app.querySelectorAll(".js-cta").forEach((a) =>
         a.addEventListener("click", () => {
