@@ -15,14 +15,14 @@
     /* um sousplat em espiral, a peça do curso */
     .thanks__coil {
       width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%;
-      background: var(--espiral); box-shadow: 0 0 0 2px var(--juta-dark), 0 10px 24px rgba(38, 42, 31, .18);
+      background: var(--espiral); box-shadow: 0 10px 24px rgba(38, 42, 31, .18);
       animation: coil .9s cubic-bezier(.2, .8, .2, 1) both;
     }
     @keyframes coil { from { transform: rotate(-200deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
     .thanks .lead { color: var(--muted); }
     .thanks__box {
       margin: 28px 0 20px; padding: 24px 20px; text-align: left;
-      border: 7px solid transparent; border-radius: 22px;
+      border: 1.5px solid transparent; border-radius: 22px;
       background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
     }
     .thanks__box h2 { font-size: 22px; margin-bottom: 4px; }

@@ -20,10 +20,11 @@
   --radius: 14px;
   --serif: "Young Serif", Georgia, "Times New Roman", serif;
   --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* cordão torcido, usado nas caixas de compra e no selo */
-  --cordao: repeating-linear-gradient(-55deg, #c99d5f 0 3px, #9a6f38 3px 4.5px, #dcbb85 4.5px 7px);
-  /* sousplat em espiral, usado como marcador das listas */
-  --espiral: repeating-radial-gradient(circle, #9a6f38 0 1.2px, #d9b57c 1.2px 2.8px);
+  /* borda simples das caixas (antes era o cordão listrado) */
+  --cordao: linear-gradient(var(--line), var(--line));
+  --destaque: linear-gradient(var(--cta), var(--cta));
+  /* círculo dourado liso (antes era a espiral listrada) */
+  --espiral: radial-gradient(circle at 35% 30%, #ffe3a3, var(--ouro) 70%);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -182,7 +183,7 @@ button { font: inherit; color: inherit; }
 .checklist li { position: relative; padding-left: 30px; }
 .checklist li::before {
   content: ""; position: absolute; left: 0; top: 3px; width: 20px; height: 20px; border-radius: 50%;
-  background: var(--espiral); box-shadow: 0 0 0 1px var(--juta-dark);
+  background: var(--cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;
 }
 
 /* ---------- Loading ---------- */
@@ -235,7 +236,7 @@ button { font: inherit; color: inherit; }
 
 .offer {
   margin-top: 44px; padding: 28px 20px 24px; text-align: center; scroll-margin-top: 16px;
-  border: 7px solid transparent; border-radius: 22px;
+  border: 1.5px solid transparent; border-radius: 22px;
   background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
   box-shadow: 0 12px 30px rgba(38, 42, 31, .10);
 }
@@ -318,7 +319,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .offer .guarantee p { margin: 0; font-size: 14px; }
 .seal {
   flex: none; display: grid; place-items: center; align-content: center; width: 64px; height: 64px; border-radius: 50%;
-  border: 5px solid transparent; background: linear-gradient(var(--oliva), var(--oliva)) padding-box, var(--cordao) border-box; color: #fff;
+  border: 0; background: var(--oliva); color: #fff; box-shadow: 0 0 0 3px var(--oliva-claro);
 }
 .seal strong { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1; }
 .seal span { font-size: 11px; }
@@ -344,7 +345,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 /* ---------- Conta de ganho por peça (abertura) ---------- */
 .ganho {
   margin: 22px 0 4px; padding: 18px 16px 14px; border-radius: 18px;
-  border: 6px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
+  border: 1.5px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
 }
 .ganho__t { font-size: 20px; margin-bottom: 10px; }
 .ganho table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -357,7 +358,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .ganho__nota { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 
 /* ---------- Jogo: banca de vendas ---------- */
-.game { margin-top: 18px; padding: 16px; border-radius: 20px; border: 6px solid transparent;
+.game { margin-top: 18px; padding: 16px; border-radius: 20px; border: 1.5px solid transparent;
   background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box; }
 .game__goaltxt { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
 .game__goaltxt strong { color: var(--ink); }
@@ -366,7 +367,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .game__items { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 0; }
 .gitem { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .gitem:last-child { border-bottom: 0; }
-.gitem__coil { width: 36px; height: 36px; border-radius: 50%; background: var(--espiral); box-shadow: 0 0 0 1px var(--juta-dark); }
+.gitem__coil { width: 36px; height: 36px; border-radius: 50%; background: var(--espiral); box-shadow: none; }
 .gitem__txt strong { display: block; font-size: 16px; }
 .gitem__txt span { display: block; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .gitem__ctl { display: flex; align-items: center; gap: 4px; }
@@ -437,7 +438,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .vs__old strong { display: block; font-size: 16px; color: var(--muted); }
 .vs__old s { text-decoration-color: var(--alerta); text-decoration-thickness: 2px; }
 .vs__old span { font-size: 14px; }
-.vs__new { padding: 20px 18px; border: 6px solid transparent; border-radius: 20px; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box; }
+.vs__new { padding: 20px 18px; border: 2px solid transparent; border-radius: 20px; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--destaque) border-box; }
 .vs__tag { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--juta-dark); }
 .vs__new strong { display: block; font: 400 24px/1.2 var(--serif); color: var(--oliva); margin-bottom: 6px; }
 .vs__new span { font-size: 15px; }
@@ -473,7 +474,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .result__n { margin: 0; font: 400 56px/1 var(--serif); font-variant-numeric: tabular-nums; color: #ffd877; }
 .result__l { margin: 6px 0 14px; font-size: 15px; opacity: .9; }
 .result__coils { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
-.result__coils span { width: 30px; height: 30px; border-radius: 50%; background: var(--espiral); box-shadow: 0 0 0 1px var(--juta-dark); transform: scale(0); transition: transform .45s cubic-bezier(.2, 1.6, .4, 1) var(--d); }
+.result__coils span { width: 30px; height: 30px; border-radius: 50%; background: var(--espiral); box-shadow: none; transform: scale(0); transition: transform .45s cubic-bezier(.2, 1.6, .4, 1) var(--d); }
 .result__coils.is-on span { transform: none; }
 .result .ganho__nota { color: rgba(255, 255, 255, .75); }
 .game__t { margin: 0 0 2px; font-size: 20px; }
@@ -499,7 +500,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .duo__com li::before { content: "✓"; color: #ffd877; }
 
 /* 8. Voucher */
-.voucher { position: relative; margin-top: 18px; padding: 26px 20px; border-radius: 22px; text-align: center; color: #fff; border: 7px solid transparent;
+.voucher { position: relative; margin-top: 18px; padding: 26px 20px; border-radius: 22px; text-align: center; color: #fff; border: 0;
   background: radial-gradient(circle at 20% 0, rgba(243, 210, 142, .35), transparent 50%) padding-box, linear-gradient(var(--oliva), var(--oliva)) padding-box, var(--cordao) border-box; }
 .voucher__k { margin: 0; font-size: 14px; font-weight: 600; color: #ffd877; }
 .voucher__hint { margin: 8px -20px 18px; padding: 0 20px 18px; border-bottom: 2px dashed rgba(255, 255, 255, .25); font: 400 22px/1.25 var(--serif); }
@@ -516,7 +517,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .offer-top h1 { font-size: clamp(26px, 7vw, 34px); }
 .plans { display: grid; gap: 14px; margin-top: 36px; scroll-margin-top: 16px; }
 .plan { position: relative; padding: 22px 18px 20px; border-radius: 20px; background: var(--paper); border: 1.5px solid var(--line); text-align: center; }
-.plan--top { border: 7px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box; box-shadow: 0 14px 30px rgba(38, 42, 31, .12); }
+.plan--top { border: 2px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--destaque) border-box; box-shadow: 0 14px 30px rgba(38, 42, 31, .12); }
 .plan__tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 14px; border-radius: 99px; background: var(--oliva); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .plan h3 { font-size: 21px; margin: 4px 0 6px; }
 .plan__inc { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
