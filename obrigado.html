@@ -11,31 +11,45 @@
   <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .thanks { padding-top: 48px; text-align: center; }
-    .thanks__icon { font-size: 56px; line-height: 1; margin-bottom: 16px; }
-    .thanks__box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 24px 0; text-align: left; }
-    .thanks__box ol { margin: 0; padding-left: 20px; }
-    .thanks__box li { margin-bottom: 10px; }
-    .thanks__box li:last-child { margin-bottom: 0; }
+    .thanks { padding-top: 40px; text-align: center; }
+    /* um sousplat em espiral, a peça do curso */
+    .thanks__coil {
+      width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%;
+      background: var(--espiral); box-shadow: 0 0 0 2px var(--juta-dark), 0 10px 24px rgba(38, 42, 31, .18);
+      animation: coil .9s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes coil { from { transform: rotate(-200deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    .thanks .lead { color: var(--muted); }
+    .thanks__box {
+      margin: 28px 0 20px; padding: 24px 20px; text-align: left;
+      border: 7px solid transparent; border-radius: 22px;
+      background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
+    }
+    .thanks__box h2 { font-size: 22px; margin-bottom: 4px; }
+    .thanks__box .steps { margin-top: 16px; gap: 16px; }
+    .thanks__box .steps li { font-size: 16px; }
+    .thanks__help { padding: 0 8px; }
+    /* a aguardar pagamento: o sousplat ainda não está fechado */
+    .is-pendente .thanks__coil { -webkit-mask: conic-gradient(#000 0 70%, transparent 70% 100%); mask: conic-gradient(#000 0 70%, transparent 70% 100%); }
   </style>
 </head>
 <body>
   <main class="app">
     <section class="screen thanks">
-      <div class="thanks__icon" aria-hidden="true">🤎</div>
+      <div class="thanks__coil" aria-hidden="true"></div>
       <h1>Obrigada pela tua compra!</h1>
       <p class="lead">Sê muito bem-vinda ao curso <strong id="nomeCurso">Mesa Posta de Cordão</strong>.</p>
 
       <div class="thanks__box">
-        <h3>E agora?</h3>
-        <ol>
+        <h2>E agora?</h2>
+        <ol class="steps">
           <li><strong>Abre o teu email.</strong> <span id="entrega">Recebes o acesso à área de membros no teu email assim que o pagamento for confirmado.</span></li>
           <li>Não encontras? Procura também nas pastas <em>Spam</em> e <em>Promoções</em>.</li>
           <li><strong>Pagaste por Multibanco?</strong> O acesso chega quando o pagamento for confirmado, normalmente até 1 dia útil depois de pagares a referência.</li>
         </ol>
       </div>
 
-      <p class="muted small">Ficou alguma dúvida? Escreve para o email de suporte que vem no email da Hotmart e nós ajudamos-te.</p>
+      <p class="muted small thanks__help">Ficou alguma dúvida? Escreve para o email de suporte que vem no email da Hotmart e nós ajudamos-te.</p>
     </section>
   </main>
 
@@ -49,7 +63,7 @@
       // A Hotmart manda para obrigado.html?estado=pendente quando o pagamento ainda não foi feito (ex.: referência Multibanco)
       if (new URLSearchParams(location.search).get("estado") === "pendente") {
         document.title = "Falta só o pagamento · " + ((C.curso && C.curso.nome) || "");
-        document.querySelector(".thanks__icon").textContent = "⏳";
+        document.body.classList.add("is-pendente");
         document.querySelector("h1").textContent = "Falta só concluir o pagamento!";
         document.querySelector(".lead").innerHTML = "A tua inscrição no curso <strong></strong> está reservada.";
         document.querySelector(".lead strong").textContent = (C.curso && C.curso.nome) || "";
