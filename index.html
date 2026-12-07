@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mesa Posta de Cordão · Aprende a fazer as tuas peças</title>
+  <meta name="description" content="Aprende a fazer sousplats, bases de copo e caminhos de mesa em cordão, para a tua casa ou para vender.">
+  <meta name="theme-color" content="#FBF6EE">
+  <meta property="og:title" content="Mesa Posta de Cordão">
+  <meta property="og:description" content="Aprende a fazer peças lindas de mesa posta em cordão, mesmo sem experiência.">
+  <meta property="og:image" content="img/capa-inicio.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="promo" id="promo" hidden></div>
+  <header class="topbar" id="topbar" hidden>
+    <button class="topbar__back" id="back" type="button" aria-label="Voltar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="progress" role="progressbar" aria-label="Progresso do quiz"><div class="progress__bar" id="progress"></div></div>
+    <span class="topbar__count" id="stepCount"></span>
+  </header>
+
+  <main id="app" class="app" aria-live="polite"></main>
+
+  <noscript><p style="padding:24px;text-align:center">Ativa o JavaScript para fazer o quiz.</p></noscript>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

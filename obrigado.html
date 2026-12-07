@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Obrigada! · Mesa Posta de Cordão</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FBF6EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .thanks { padding-top: 48px; text-align: center; }
+    .thanks__icon { font-size: 56px; line-height: 1; margin-bottom: 16px; }
+    .thanks__box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 24px 0; text-align: left; }
+    .thanks__box ol { margin: 0; padding-left: 20px; }
+    .thanks__box li { margin-bottom: 10px; }
+    .thanks__box li:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="screen thanks">
+      <div class="thanks__icon" aria-hidden="true">🤎</div>
+      <h1>Obrigada pela tua compra!</h1>
+      <p class="lead">Sê muito bem-vinda ao curso <strong id="nomeCurso">Mesa Posta de Cordão</strong>.</p>
+
+      <div class="thanks__box">
+        <h3>E agora?</h3>
+        <ol>
+          <li><strong>Abre o teu email.</strong> <span id="entrega">Recebes o acesso à área de membros no teu email assim que o pagamento for confirmado.</span></li>
+          <li>Não encontras? Procura também nas pastas <em>Spam</em> e <em>Promoções</em>.</li>
+          <li><strong>Pagaste por Multibanco?</strong> O acesso chega quando o pagamento for confirmado, normalmente até 1 dia útil depois de pagares a referência.</li>
+        </ol>
+      </div>
+
+      <p class="muted small">Ficou alguma dúvida? Escreve para o email de suporte que vem no email da Hotmart e nós ajudamos-te.</p>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    (function () {
+      var C = window.QUIZ_CONFIG || {};
+      if (C.curso && C.curso.nome) document.getElementById("nomeCurso").textContent = C.curso.nome;
+      if (C.entrega) document.getElementById("entrega").textContent = C.entrega;
+
+      // Só PageView. A compra (Purchase) é registada pela integração do Meta Pixel na Hotmart,
+      // que só a envia quando o pagamento é aprovado (importante no Multibanco).
+      if (!C.metaPixelId) return;
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq("init", C.metaPixelId);
+      window.fbq("track", "PageView");
+    })();
+  </script>
+</body>
+</html>
