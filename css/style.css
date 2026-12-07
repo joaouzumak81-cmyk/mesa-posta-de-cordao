@@ -399,7 +399,7 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 /* 1. Gancho */
 .hook { margin: 0 -20px; }
 .hook > .pic { border-radius: 0 0 24px 24px; max-height: 46vh; }
-.hook > .pic img { object-position: top; }
+.hook > .pic img { object-position: 50% 20%; }
 .hook__body { padding: 22px 20px 0; }
 .hook h1 { font-size: clamp(25px, 7vw, 34px); margin-bottom: 10px; }
 .hook .lead { color: var(--muted); font-size: 16px; }

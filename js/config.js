@@ -39,6 +39,8 @@ window.QUIZ_CONFIG = {
   // ---------- Etapa 1: abertura ----------
   abertura: {
     // Resultado real da Cida (faturação no Natal). Guarda a prova (prints das vendas) caso a Hotmart ou a Meta a peçam.
+    // Foto do topo do ecrã 1 (ratio = largura/altura da imagem)
+    capa: { src: "cida.webp", ratio: "1100/1005", alt: "A Cida com peças de mesa posta em cordão" },
     titulo: "Num só Natal, vendi 3 000 € em peças de cordão feitas em casa. Agora ensino-te a fazer as tuas, passo a passo 🤎",
     // Contexto obrigatório do número acima: diz de quem é e que depende de cada uma.
     tituloNota: "Resultado da Cida nas vendas de Natal. Faturação, antes dos custos de material. O que tu ganhas depende de quantas peças fazes e vendes.",
@@ -113,7 +115,7 @@ window.QUIZ_CONFIG = {
     // Uma mensagem pode ser uma foto { foto: "x.webp", legenda: "…" } ou um vídeo sem som { video: "x.mp4", legenda: "…", inicio: 0 } (em public/img/).
     // inicio: segundos a saltar no começo do vídeo (ex.: abre com ecrã preto).
     chat: [
-      { cida: ["Olá! Sou a Cida 🌸", "Posso mostrar-te como faço as minhas peças de cordão?"], resposta: "Sim, quero ver!" },
+      { cida: ["Olá! Sou a Cida 🌸", { foto: "cida.webp" }, "Posso mostrar-te como faço as minhas peças de cordão?"], resposta: "Sim, quero ver!" },
       {
         cida: [
           "Olha peças como estas, que vais aprender a fazer 👇",
@@ -233,7 +235,7 @@ window.QUIZ_CONFIG = {
 
   criadora: {
     nome: "Cida",
-    foto: "criadora.webp", // foto real da Cida
+    foto: "criadora.webp", // foto da Cida (recorte do rosto de cida.webp), usada na conversa
     // TODO: completa com a tua história verdadeira
     historia: [
       "Sempre fiquei encantada com mesas bem postas: aquele cuidado que faz qualquer refeição parecer especial.",

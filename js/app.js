@@ -386,7 +386,7 @@
     hook() {
       return `
         <div class="hook">
-          ${pic("capa-inicio.webp", "1024/1535", "Mesa Posta de Cordão: aprende a criar peças lindas e decorativas", true)}
+          ${A.capa ? pic(A.capa.src, A.capa.ratio, A.capa.alt, true) : pic("capa-inicio.webp", "1024/1535", "Mesa Posta de Cordão: aprende a criar peças lindas e decorativas", true)}
           <div class="hook__body">
             <h1>${esc(A.titulo)}</h1>
             ${A.tituloNota ? `<p class="intro__nota">${esc(A.tituloNota)}</p>` : ""}
