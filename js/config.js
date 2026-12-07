@@ -39,7 +39,7 @@ window.QUIZ_CONFIG = {
   // ---------- Etapa 1: abertura ----------
   abertura: {
     // Resultado real da Cida (faturação no Natal). Guarda a prova (prints das vendas) caso a Hotmart ou a Meta a peçam.
-    titulo: "No Natal, faturei 3 000 € com peças de cordão feitas em casa. Eu ensino-te a fazer as tuas 🤎",
+    titulo: "Num só Natal, vendi 3 000 € em peças de cordão feitas em casa. Agora ensino-te a fazer as tuas, passo a passo 🤎",
     // Contexto obrigatório do número acima: diz de quem é e que depende de cada uma.
     tituloNota: "Resultado da Cida nas vendas de Natal. Faturação, antes dos custos de material. O que tu ganhas depende de quantas peças fazes e vendes.",
     texto: [
