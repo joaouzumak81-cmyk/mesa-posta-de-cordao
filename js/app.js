@@ -20,6 +20,13 @@
 
   const temDepoimentos = Array.isArray(C.depoimentos) && C.depoimentos.length > 0;
 
+  // Peças com preço real preenchido (abertura.ganho.pecas). Alimentam a caixa de lucro e o jogo da banca.
+  const PECAS = (((C.abertura || {}).ganho || {}).pecas || []).filter(
+    (p) => typeof p.material === "number" && typeof p.venda === "number" && p.venda > p.material
+  );
+  const banca = { q: PECAS.map(() => 0) };
+  const precoCurso = parseFloat(String(C.preco).replace(/[^\d,.]/g, "").replace(",", ".")) || 0;
+
   const STEPS = [
     { id: "abertura", type: "intro" },
     {
@@ -51,6 +58,7 @@
     },
     { id: "experiencia", type: "objection1" },
     { id: "custo", type: "objection2" },
+    ...(PECAS.length ? [{ id: "banca", type: "game" }] : []),
     ...(temDepoimentos ? [{ id: "prova", type: "proof" }] : []),
     { id: "loading", type: "loading" },
     { id: "oferta", type: "offer" },
@@ -69,10 +77,13 @@
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   // Imagem com marcador visível enquanto o ficheiro não existir em public/img/
+  if (/^(localhost|127.0.0.1)$/.test(location.hostname)) document.documentElement.classList.add("dev");
+
   const pic = (name, ratio, alt = "", eager = false) =>
     `<div class="pic" style="aspect-ratio:${ratio}">` +
-    `<span class="pic__ph">${esc(name)}</span>` +
-    `<img src="img/${esc(name)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.remove()">` +
+    `<span class="pic__ph" data-ini="${esc((alt || "").trim().charAt(0))}">${esc(name)}</span>` +
+    // Imagem em falta: no site publicado a caixa some (ou fica a inicial, nas fotos da Cida); no computador local mostra o nome do ficheiro.
+    `<img src="img/${esc(name)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('is-missing');this.remove()">` +
     `</div>`;
 
   const checks = (items) => `<ul class="checklist">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -182,8 +193,8 @@
   // Conta material → venda → lucro por peça (só linhas com os dois valores preenchidos).
   const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
   const ganhoBox = (g) => {
-    const rows = ((g && g.pecas) || []).filter((p) => typeof p.material === "number" && typeof p.venda === "number" && p.venda > p.material);
-    if (!rows.length) return "";
+    const rows = PECAS;
+    if (!g || !rows.length) return "";
     return `<div class="ganho">
         <h2 class="ganho__t">${esc(g.titulo)}</h2>
         <table>
@@ -273,6 +284,42 @@
         <button class="btn btn--big" data-next>Quero começar</button>`;
     },
 
+    // Jogo: a cliente "faz e vende" peças e vê faturação, material e lucro a crescer, com metas para desbloquear.
+    game() {
+      return `
+        <h2 class="q">Vamos simular a tua banca de Natal 🎄</h2>
+        <p class="q-sub">Toca em <strong>+</strong> para fazer e vender peças, e vê quanto fica para ti.</p>
+        <div class="game">
+          <div class="game__goal">
+            <p class="game__goaltxt" id="gGoal"></p>
+            <div class="game__bar"><div class="game__fill" id="gFill"></div></div>
+          </div>
+          <dl class="game__sum">
+            <div><dt>Peças vendidas</dt><dd id="gPecas">0</dd></div>
+            <div><dt>Faturação</dt><dd id="gFat">0 €</dd></div>
+            <div><dt>Material</dt><dd id="gMat">0 €</dd></div>
+            <div class="game__lucro"><dt>Fica para ti</dt><dd id="gLucro">0 €</dd></div>
+          </dl>
+          <ul class="game__items">
+            ${PECAS.map(
+              (p, i) => `<li class="gitem">
+                <span class="gitem__coil" aria-hidden="true"></span>
+                <div class="gitem__txt"><strong>${esc(p.peca)}</strong><span>Vendes por ${euro(p.venda)}</span><span>Material ${euro(p.material)}</span></div>
+                <div class="gitem__ctl">
+                  <button type="button" class="gbtn" data-g="-1" data-i="${i}" aria-label="Menos um ${esc(p.peca)}">−</button>
+                  <output class="gitem__n" id="gq${i}">0</output>
+                  <button type="button" class="gbtn gbtn--add" data-g="1" data-i="${i}" aria-label="Mais um ${esc(p.peca)}">+</button>
+                  <button type="button" class="gbtn gbtn--five" data-g="5" data-i="${i}" aria-label="Mais cinco ${esc(p.peca)}">+5</button>
+                </div>
+              </li>`
+            ).join("")}
+          </ul>
+          <p class="game__badge" id="gBadge" role="status" aria-live="polite"></p>
+        </div>
+        <p class="ganho__nota">Simulação com os preços a que a Cida vende as peças dela. O que tu ganhas depende de quantas peças fazes e vendes.</p>
+        <button class="btn btn--big" data-next>Quero aprender a fazer isto</button>`;
+    },
+
     proof() {
       return `
         <h2 class="q">Vê o que as alunas estão a dizer 🌸</h2>
@@ -318,6 +365,14 @@
         </div>
 
         <div class="offer offer--mini">
+          ${(() => {
+            const t = bancaTotais();
+            return t.lucro > 0
+              ? `<p class="offer--mini__sim">Na tua simulação, com ${t.pecas} ${t.pecas === 1 ? "peça" : "peças"}, ficavas com <strong>${euro(t.lucro)}</strong>.${
+                  precoCurso && t.lucro >= precoCurso ? " Dava para pagar o curso." : ""
+                }</p>`
+              : "";
+          })()}
           <p class="offer--mini__name">${esc(C.curso.nome)} · <strong>${esc(C.preco)}</strong></p>
           <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero começar a fazer as minhas peças!</a>
           ${payLine()}
@@ -433,7 +488,76 @@ ${
 
   /* ---------- Comportamento depois de desenhar ---------- */
 
+  const METAS = [
+    { v: precoCurso, t: "o curso pago 🎉" },
+    { v: 100, t: "100 € para ti 💰" },
+    { v: 300, t: "uma conta da luz e do supermercado 🛒" },
+    { v: 1000, t: "1 000 € de lucro 🌟" },
+    { v: 3000, t: "o Natal da Cida: 3 000 € 🎄" },
+  ].filter((m) => m.v > 0);
+
+  const bancaTotais = () => {
+    let pecas = 0, fat = 0, mat = 0;
+    PECAS.forEach((p, i) => {
+      pecas += banca.q[i];
+      fat += banca.q[i] * p.venda;
+      mat += banca.q[i] * p.material;
+    });
+    return { pecas, fat, mat, lucro: fat - mat };
+  };
+
   const AFTER = {
+    game() {
+      const $ = (id) => document.getElementById(id);
+      let reached = METAS.filter((m) => bancaTotais().lucro >= m.v).length;
+      const paint = (popFrom) => {
+        const t = bancaTotais();
+        PECAS.forEach((_, i) => ($("gq" + i).textContent = banca.q[i]));
+        $("gPecas").textContent = t.pecas;
+        $("gFat").textContent = euro(t.fat);
+        $("gMat").textContent = euro(t.mat);
+        $("gLucro").textContent = euro(t.lucro);
+        const nextMeta = METAS.find((m) => t.lucro < m.v);
+        const prev = [...METAS].reverse().find((m) => t.lucro >= m.v);
+        $("gGoal").innerHTML = nextMeta
+          ? `Próxima meta: <strong>${esc(nextMeta.t)}</strong> · faltam ${euro(nextMeta.v - t.lucro)}`
+          : "Chegaste a todas as metas! 🏆";
+        const from = prev ? prev.v : 0;
+        $("gFill").style.width = nextMeta ? `${Math.max(0, Math.min(100, ((t.lucro - from) / (nextMeta.v - from)) * 100))}%` : "100%";
+        const now = METAS.filter((m) => t.lucro >= m.v).length;
+        if (now > reached) {
+          const m = METAS[now - 1];
+          const b = $("gBadge");
+          b.textContent = `Desbloqueaste: ${m.t}`;
+          b.classList.remove("is-pop");
+          void b.offsetWidth;
+          b.classList.add("is-pop");
+          track("game_meta", { meta: m.v });
+        }
+        reached = now;
+        if (popFrom) {
+          const bubble = document.createElement("span");
+          bubble.className = "game__float";
+          bubble.textContent = popFrom.text;
+          popFrom.el.closest(".gitem").appendChild(bubble);
+          setTimeout(() => bubble.remove(), 900);
+        }
+      };
+      $app.querySelector(".game").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-g]");
+        if (!b) return;
+        const i = +b.dataset.i, d = +b.dataset.g;
+        const before = banca.q[i];
+        banca.q[i] = Math.max(0, Math.min(999, before + d));
+        const diff = banca.q[i] - before;
+        if (!diff) return;
+        const lucroPeca = PECAS[i].venda - PECAS[i].material;
+        paint(diff > 0 ? { el: b, text: "+" + euro(diff * lucroPeca) } : null);
+      });
+      paint();
+    },
+
+
     loading() {
       const fill = document.getElementById("loadfill");
       requestAnimationFrame(() => (fill.style.width = "100%"));
@@ -465,6 +589,7 @@ ${
 
       document.getElementById("restart").addEventListener("click", () => {
         Object.keys(answers).forEach((k) => delete answers[k]);
+      banca.q = PECAS.map(() => 0);
         go(0);
       });
 

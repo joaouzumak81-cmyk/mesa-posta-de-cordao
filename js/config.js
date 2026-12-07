@@ -47,7 +47,8 @@ window.QUIZ_CONFIG = {
       "No curso, mostro-te como fazê-las com acabamento de loja e como as vender: que preço pôr, onde encontrar clientes e como mostrar as tuas peças nas redes. ✨",
     ],
 
-    // Conta por peça, mostrada logo a seguir ao texto. Aparece só com pelo menos uma linha preenchida.
+    // Conta por peça, mostrada logo a seguir ao texto, e preços do jogo "banca de Natal" (etapa depois do custo).
+    // Caixa e jogo só aparecem com pelo menos uma linha preenchida.
     // TODO: põe os valores REAIS (em euros): quanto gastas de material e por quanto vendes cada peça.
     ganho: {
       titulo: "Quanto fica para ti em cada peça",

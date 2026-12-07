@@ -12,6 +12,9 @@
   --juta-dark: #8a6331;
   --juta-claro: #f4ecdf;
   --alerta: #a8332a;     /* só prazos e o "NÃO!" */
+  --ouro: #d3a04a;       /* botões de compra: o dourado do "de Cordão" da capa */
+  --ouro-dark: #a87a2c;
+  --ouro-ink: #2b2210;
   --radius: 14px;
   --serif: "Young Serif", Georgia, "Times New Roman", serif;
   --sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -74,6 +77,13 @@ button { font: inherit; color: inherit; }
   background: repeating-linear-gradient(135deg, #ebe8e1 0 12px, #e4e0d7 12px 24px);
 }
 
+/* ---------- Imagens em falta ---------- */
+.pic.is-missing { display: none; }
+.dev .pic.is-missing { display: block; }
+.hello .pic.is-missing, .creator .pic.is-missing { display: block; background: var(--oliva); }
+.hello .pic.is-missing .pic__ph, .creator .pic.is-missing .pic__ph { background: none; font-size: 0; color: #fff; }
+.hello .pic.is-missing .pic__ph::after, .creator .pic.is-missing .pic__ph::after { content: attr(data-ini); font: 400 34px/1 var(--serif); }
+
 /* ---------- Botões ---------- */
 .btn {
   display: flex; align-items: center; justify-content: center; width: 100%;
@@ -86,9 +96,9 @@ button { font: inherit; color: inherit; }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn--big { min-height: 58px; font-size: 17px; }
-.btn--cta { background: var(--oliva); box-shadow: 0 4px 0 var(--oliva-dark), 0 10px 22px rgba(51, 63, 31, .25); }
-.btn--cta:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--oliva-dark), 0 6px 14px rgba(51, 63, 31, .2); }
-.btn--cta:hover { background: var(--oliva-dark); }
+.btn--cta { background: var(--ouro); color: var(--ouro-ink); box-shadow: 0 4px 0 var(--ouro-dark), 0 10px 22px rgba(168, 122, 44, .3); }
+.btn--cta:hover { background: #c8953f; }
+.btn--cta:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ouro-dark), 0 6px 14px rgba(168, 122, 44, .25); }
 .link-btn { display: block; margin: 28px auto 0; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 14px; }
 
 :focus-visible { outline: 3px solid var(--juta); outline-offset: 3px; }
@@ -342,6 +352,42 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .ganho tbody tr:last-child > * { border-bottom: 0; }
 .ganho td strong { color: var(--oliva); font-size: 17px; }
 .ganho__nota { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ---------- Jogo: banca de vendas ---------- */
+.game { margin-top: 18px; padding: 16px; border-radius: 20px; border: 6px solid transparent;
+  background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box; }
+.game__goaltxt { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.game__goaltxt strong { color: var(--ink); }
+.game__bar { height: 12px; border-radius: 99px; background: var(--juta-claro); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(138, 99, 49, .15); }
+.game__fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--ouro), #e6bb6a); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.game__items { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 0; }
+.gitem { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.gitem:last-child { border-bottom: 0; }
+.gitem__coil { width: 36px; height: 36px; border-radius: 50%; background: var(--espiral); box-shadow: 0 0 0 1px var(--juta-dark); }
+.gitem__txt strong { display: block; font-size: 16px; }
+.gitem__txt span { display: block; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.gitem__ctl { display: flex; align-items: center; gap: 4px; }
+.gbtn { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper); font-size: 22px; font-weight: 600; line-height: 1; cursor: pointer; transition: transform .1s, background .15s; }
+.gbtn:active { transform: scale(.92); }
+.gbtn--add { background: var(--oliva); border-color: var(--oliva); color: #fff; }
+.gbtn--add:hover { background: var(--oliva-dark); }
+.gbtn--five { width: auto; padding: 0 8px; font-size: 14px; color: var(--oliva); }
+.gitem__n { min-width: 26px; text-align: center; font: 400 22px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.game__float { position: absolute; right: 70px; top: -6px; font-weight: 700; color: var(--oliva); pointer-events: none; animation: floatUp .9s ease-out forwards; }
+@keyframes floatUp { from { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
+.game__sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; }
+.game__sum > div { padding: 8px 10px; border-radius: 12px; background: var(--cal); }
+.game__sum dt { font-size: 12.5px; color: var(--muted); }
+.game__sum dd { margin: 2px 0 0; font: 400 18px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.game__sum .game__lucro { grid-column: 1 / -1; order: -1; background: var(--oliva); color: #fff; display: flex; justify-content: space-between; align-items: baseline; }
+.game__sum .game__lucro dt { color: rgba(255, 255, 255, .8); font-size: 14px; }
+.game__sum .game__lucro dd { font-size: 30px; }
+.game__badge { min-height: 1.4em; margin: 8px 0 0; text-align: center; font-weight: 700; color: var(--juta-dark); }
+.game__badge.is-pop { animation: badgePop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes badgePop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.screen--game .ganho__nota { margin-top: 10px; }
+.offer--mini__sim { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--oliva-claro); font-size: 15px; }
+.offer--mini__sim strong { color: var(--oliva); }
 
 /* ---------- Computador (ecrãs largos) ----------
  * A página fica como um individual pousado numa mesa de linho.
