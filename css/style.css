@@ -616,3 +616,13 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .bonus-card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bonus-card div:last-child { font-size: 14px; line-height: 1.4; }
 @media (min-width: 960px) { .bonus-list--capas { max-width: 520px; } }
+
+/* Conversa (etapa 5) maior: mais altura, letra e fotos maiores */
+.chat__head { padding: 14px 16px; }
+.chat__head .pic { width: 52px; }
+.chat__head strong { font-size: 17.5px; }
+.chat__log { min-height: 440px; max-height: 70vh; max-height: 70dvh; padding: 16px 14px; gap: 10px; }
+.bubble { max-width: 88%; padding: 11px 14px; font-size: 17px; line-height: 1.5; border-radius: 16px; }
+.bubble--foto { width: 84%; padding: 5px; }
+.reply { font-size: 16.5px; padding: 13px 20px; }
+@media (min-width: 960px) { .chat__log { min-height: 380px; max-height: calc(100vh - 300px); } .bubble { font-size: 17.5px; } .bubble--foto { width: 62%; } }
