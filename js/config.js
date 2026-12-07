@@ -84,11 +84,9 @@ window.QUIZ_CONFIG = {
     deslizar: "Desliza para começar",
 
     // Ecrã 2: mini-vídeo. Vazio = o ecrã é saltado. Ficheiro em public/img/ ou link direto para um .mp4.
-    // Toca sempre sem som e em repetição. O vídeo atual é de outra artesã (partilhado com autorização):
-    // quando houver um vídeo da Cida, troca-o e muda o título e a nota.
+    // Toca sempre sem som e em repetição.
     video: "video-cordao-juta.mp4",
     videoTitulo: "Vê como um rolo de cordão se transforma num sousplat 🎥",
-    videoNota: "Vídeo de outra artesã, partilhado com autorização.",
 
     // Ecrã 3. TODO: confirma que cada linha é verdade para o curso.
     naoPrecisas: {
@@ -113,15 +111,14 @@ window.QUIZ_CONFIG = {
 
     // Ecrã 5: conversa com a Cida. Cada bloco: mensagens dela e a resposta rápida que a cliente toca.
     // Uma mensagem pode ser uma foto { foto: "x.webp", legenda: "…" } ou um vídeo sem som { video: "x.mp4", legenda: "…", inicio: 0 } (em public/img/).
-    // As fotos e vídeos atuais são de OUTRAS ARTESÃS (com autorização): o texto diz "peças como estas", não "fiz isto",
-    // e a legenda diz de quem é. Quando tiveres fotos reais da Cida, troca-as e podes mudar o texto para "esta fiz eu".
+    // inicio: segundos a saltar no começo do vídeo (ex.: abre com ecrã preto).
     chat: [
       { cida: ["Olá! Sou a Cida 🌸", "Posso mostrar-te como faço as minhas peças de cordão?"], resposta: "Sim, quero ver!" },
       {
         cida: [
           "Olha peças como estas, que vais aprender a fazer 👇",
-          { foto: "peca-branco-dourado.webp", legenda: "Sousplat em crochê, branco e dourado · foto de outra artesã" },
-          { video: "video-mesa-verde.mp4", inicio: 2.5, legenda: "Mesa posta com sousplats em crochê · vídeo de outra artesã" },
+          { foto: "peca-branco-dourado.webp", legenda: "Sousplat em crochê, branco e dourado" },
+          { video: "video-mesa-verde.mp4", inicio: 2.5, legenda: "Mesa posta com sousplats em crochê" },
           "Ensino-te duas técnicas: crochê com cordão, ponto a ponto, e cordão enrolado em espiral e fixado com cola quente.",
           "No fim, um acabamento bem feito e tens uma peça com ar de loja.",
         ],
@@ -131,12 +128,19 @@ window.QUIZ_CONFIG = {
         cida: [
           "Dá! No Natal faturei 3 000 € com as minhas peças. 🎄",
           "E não são só peças clássicas. Também há modelos coloridos, como este:",
-          { video: "video-verde-azulado.mp4", legenda: "Sousplat bicolor em crochê · vídeo de outra artesã" },
+          { video: "video-verde-azulado.mp4", legenda: "Sousplat bicolor em crochê" },
           "No curso ensino-te também a pôr preço e a encontrar clientes.",
         ],
         resposta: "Quero saber mais",
       },
     ],
+
+    // Vídeos sem som na segunda parte do funil (ecrãs 6, 7 e 8). Ficheiros em public/img/. Lista vazia = sem vídeos nesse ecrã.
+    videosEtapa: {
+      proof: ["video-mesa-natal.mp4", "video-caminho-natal.mp4"],
+      contrast: ["video-azul-dourado.mp4", { src: "video-mesa-verde.mp4", inicio: 2.5 }],
+      voucher: ["video-bengala-natal.mp4", "video-verde-azulado.mp4"],
+    },
 
     // Ecrã 6: depoimento em áudio. Só um REAL, com autorização. Vazio = não aparece.
     // Ex.: { audio: "depo-ana.mp3", nome: "Ana, Braga", transcricao: "Vendi os meus primeiros…" }
@@ -217,14 +221,14 @@ window.QUIZ_CONFIG = {
   ],
 
   // Fotos (.webp) e vídeos sem som (.mp4) em public/img/. Um item pode ser { src, nota } para pôr uma etiqueta na peça, ou { src, inicio: 2 } para saltar os primeiros segundos de um vídeo.
-  // As atuais são de outras artesãs, com autorização (diz-o galeriaNota). As de IA levam a etiqueta "Ilustração".
+  // As imagens de IA levam a etiqueta "Ilustração" (e galeriaNota explica-o).
   galeria: [
     "video-azul-dourado.mp4", "peca-branco-dourado.webp", "video-mesa-natal.mp4", "peca-flor.webp",
     "video-caminho-natal.mp4", "peca-bege.webp", "video-bengala-natal.mp4", "peca-branca-pilha.webp",
     "video-verde-azulado.mp4", "peca-coracoes.webp", "base-copo.webp", "peca-dourada.webp",
     { src: "ano-novo-2.webp", nota: "Ilustração" }, { src: "ano-novo-1.webp", nota: "Ilustração" },
   ],
-  galeriaNota: "Peças de artesãs que nos deixaram partilhar o seu trabalho, para te inspirar. As marcadas como ilustração foram geradas por computador.",
+  galeriaNota: "As imagens marcadas como ilustração foram geradas por computador.",
 
   criadora: {
     nome: "Cida",

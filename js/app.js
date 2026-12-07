@@ -137,6 +137,16 @@
     sync();
   };
 
+  // Dois vídeos lado a lado (ecrãs 6, 7 e 8)
+  const reel = (key) => {
+    const L = (F.videosEtapa && F.videosEtapa[key]) || [];
+    if (!L.length) return "";
+    return `<div class="reel reel--${Math.min(L.length, 2)}">${L.map((v) => {
+      const it = typeof v === "string" ? { src: v } : v;
+      return clip(it.src, "9/16", "Peças de mesa posta em cordão", it.inicio);
+    }).join("")}</div>`;
+  };
+
   const checks = (items) => `<ul class="checklist">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 150) : ms));
@@ -213,6 +223,7 @@
 
     $app.innerHTML = `<section class="screen screen--${step.type}">${VIEWS[step.type](step)}</section>`;
     window.scrollTo(0, 0);
+    autoplayClips($app);
     if (AFTER[step.type]) AFTER[step.type](step);
     track("quiz_step", { step: step.id, n: current + 1 });
   }
@@ -428,6 +439,7 @@
           <div class="result__coils" aria-hidden="true">${Array.from({ length: 8 }, (_, k) => `<span style="--d:${0.15 + k * 0.12}s"></span>`).join("")}</div>
           ${A.tituloNota ? `<p class="ganho__nota">${esc(A.tituloNota)}</p>` : ""}
         </div>
+        ${reel("proof")}
         ${PECAS.length ? gameHTML() : ""}
         ${
           D && D.audio
@@ -451,6 +463,7 @@
           <div class="duo__sem"><h3>Se continuares como estás</h3><ul>${K.sem.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
           <div class="duo__com"><h3>Com o curso ${esc(C.curso.nome)}</h3><ul>${K.com.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
         </div>
+        ${reel("contrast")}
         ${btnNext("Quero a segunda opção")}`;
     },
 
@@ -461,6 +474,7 @@
       return `
         <h2 class="q">Porque é que o curso custa tão pouco?</h2>
         <div class="copy">${(F.justificativa || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+        ${reel("voucher")}
         <div class="voucher" id="voucher">
           <div class="voucher__front">
             <p class="voucher__k">O teu acesso ao curso</p>
@@ -729,7 +743,6 @@
     },
 
     offer() {
-      autoplayClips($app);
       carousel($app.querySelector(".carousel"));
       if (window.fbq) window.fbq("track", "ViewContent", { content_name: C.curso.nome });
       $app.querySelectorAll(".js-cta").forEach((a) =>

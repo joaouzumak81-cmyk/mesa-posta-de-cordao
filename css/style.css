@@ -596,3 +596,9 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
   .carousel__btn--prev { left: -20px; }
   .carousel__btn--next { right: -20px; }
 }
+
+/* vídeos lado a lado nos ecrãs 6, 7 e 8 */
+.reel { display: grid; gap: 10px; margin-top: 20px; }
+.reel--2 { grid-template-columns: 1fr 1fr; }
+.reel--1 { max-width: 320px; margin-left: auto; margin-right: auto; }
+@media (min-width: 960px) { .reel { max-width: 560px; margin-left: auto; margin-right: auto; } }
