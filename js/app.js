@@ -202,6 +202,7 @@
       return `
         <div class="intro">
           <h1>${esc(A.titulo)}</h1>
+          ${A.tituloNota ? `<p class="intro__nota">${esc(A.tituloNota)}</p>` : ""}
           ${A.texto.map((p) => `<p>${esc(p)}</p>`).join("")}
           ${ganhoBox(A.ganho)}
           ${pic("capa-inicio.webp", "1024/1535", "Mesa Posta de Cordão: aprende a criar peças lindas e decorativas", true)}

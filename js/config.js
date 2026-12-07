@@ -38,11 +38,13 @@ window.QUIZ_CONFIG = {
 
   // ---------- Etapa 1: abertura ----------
   abertura: {
-    // Promessa de ganho sem valor por mês: só põe um número se o puderes provar (vendas tuas ou de alunas).
-    titulo: "Faz peças de mesa posta em cordão e transforma-as num rendimento extra, a partir de casa 🤎",
+    // Resultado real da Cida (faturação no Natal). Guarda a prova (prints das vendas) caso a Hotmart ou a Meta a peçam.
+    titulo: "No Natal, faturei 3 000 € com peças de cordão feitas em casa. Eu ensino-te a fazer as tuas 🤎",
+    // Contexto obrigatório do número acima: diz de quem é e que depende de cada uma.
+    tituloNota: "Resultado da Cida nas vendas de Natal. Faturação, antes dos custos de material. O que tu ganhas depende de quantas peças fazes e vendes.",
     texto: [
       "Sousplats, individuais e caminhos de mesa feitos à mão gastam poucos euros de material e vendem-se como peças de decoração, para casas, restaurantes e presentes.",
-      "Eu ensino-te a fazê-las com acabamento de loja e a vendê-las: que preço pôr, onde encontrar clientes e como mostrar as tuas peças nas redes. ✨",
+      "No curso, mostro-te como fazê-las com acabamento de loja e como as vender: que preço pôr, onde encontrar clientes e como mostrar as tuas peças nas redes. ✨",
     ],
 
     // Conta por peça, mostrada logo a seguir ao texto. Aparece só com pelo menos uma linha preenchida.

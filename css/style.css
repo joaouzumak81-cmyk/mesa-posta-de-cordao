@@ -326,6 +326,8 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .faq details p { margin: 8px 0 0; }
 .creator + .copy { margin-top: 14px; }
 
+.intro__nota { margin: -4px 0 18px; padding-left: 12px; border-left: 3px solid var(--juta); font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+
 /* ---------- Conta de ganho por peça (abertura) ---------- */
 .ganho {
   margin: 22px 0 4px; padding: 18px 16px 14px; border-radius: 18px;
