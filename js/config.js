@@ -207,8 +207,8 @@ window.QUIZ_CONFIG = {
 
   // TODO: só bónus que existem
   bonus: [
-    { titulo: "Coleção de Natal", descricao: "Moldes de estrela, pinheiro e folha de azevinho." },
-    { titulo: "Guia de embrulho", descricao: "Como embrulhar as tuas peças para oferecer." },
+    { titulo: "Coleção de Natal", imagem: "bonus-natal.webp", descricao: "Moldes de estrela, pinheiro e folha de azevinho." },
+    { titulo: "Guia de embrulho", imagem: "bonus-embrulho.webp", descricao: "Como embrulhar as tuas peças para oferecer." },
   ],
 
   entrega: "Recebes o acesso à área de membros (Hotmart) no teu email assim que o pagamento for confirmado.",

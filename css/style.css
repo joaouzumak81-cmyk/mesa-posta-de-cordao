@@ -608,3 +608,11 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .offer-top__price strong { color: var(--ink); }
 .offer-top .btn { margin-top: 16px; }
 .block__sub { margin: 22px 0 6px; font-size: 19px; }
+
+/* Bónus com capa: duas capas lado a lado, texto por baixo */
+.bonus-list--capas { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.bonus-list--capas .bonus-card { flex-direction: column; gap: 10px; padding: 10px; }
+.bonus-card .pic { border-radius: 12px; overflow: hidden; }
+.bonus-card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bonus-card div:last-child { font-size: 14px; line-height: 1.4; }
+@media (min-width: 960px) { .bonus-list--capas { max-width: 520px; } }

@@ -551,8 +551,10 @@
           ${C.incluiCurso && C.incluiCurso.length ? `<h3 class="block__sub">Como é o curso</h3>${checks(C.incluiCurso)}` : ""}
           ${
             C.bonus && C.bonus.length
-              ? `<ul class="bonus-list">${C.bonus
-                  .map((b, k) => `<li><span>🎁</span><div><strong>Bónus ${k + 1}: ${esc(b.titulo)}</strong>${esc(b.descricao)}</div></li>`)
+              ? `<ul class="bonus-list${C.bonus.some((b) => b.imagem) ? " bonus-list--capas" : ""}">${C.bonus
+                  .map((b, k) => b.imagem
+                    ? `<li class="bonus-card"><div class="pic" style="aspect-ratio:3/4" data-nota="Ilustração"><img src="img/${esc(b.imagem)}" alt="Capa do bónus ${k + 1}: ${esc(b.titulo)}" loading="lazy" width="600" height="800"></div><div><strong>Bónus ${k + 1}: ${esc(b.titulo)}</strong>${esc(b.descricao)}</div></li>`
+                    : `<li><span>🎁</span><div><strong>Bónus ${k + 1}: ${esc(b.titulo)}</strong>${esc(b.descricao)}</div></li>`)
                   .join("")}</ul>`
               : ""
           }
