@@ -136,10 +136,11 @@ window.QUIZ_CONFIG = {
     ],
 
     // Vídeos sem som na segunda parte do funil (ecrãs 6, 7 e 8). Ficheiros em public/img/. Lista vazia = sem vídeos nesse ecrã.
+    // Os dois vídeos de cada ecrã recomeçam juntos: o mais longo é cortado e o mais curto passa um pouco mais devagar.
     videosEtapa: {
       proof: ["video-mesa-natal.mp4", "video-caminho-natal.mp4"],
-      contrast: ["video-azul-dourado.mp4", { src: "video-mesa-verde.mp4", inicio: 2.5 }],
-      voucher: ["video-bengala-natal.mp4", "video-verde-azulado.mp4"],
+      contrast: [{ src: "video-mesa-verde.mp4", inicio: 2.5 }, "video-cordao-juta.mp4"],
+      voucher: ["video-azul-dourado.mp4", "video-verde-azulado.mp4"],
     },
 
     // Ecrã 6: depoimento em áudio. Só um REAL, com autorização. Vazio = não aparece.

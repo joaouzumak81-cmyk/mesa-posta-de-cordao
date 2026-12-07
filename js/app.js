@@ -147,6 +147,31 @@
     }).join("")}</div>`;
   };
 
+  // Os dois vídeos de um ecrã têm a mesma duração e recomeçam juntos.
+  // T = duração comum: no máximo a do mais longo e no máximo 1,6× a do mais curto.
+  // O mais longo é cortado em T; o mais curto abranda até durar T.
+  const syncReels = (root) => {
+    root.querySelectorAll(".reel").forEach((reel) => {
+      const vids = [...reel.querySelectorAll("video")];
+      if (vids.length < 2) return;
+      const ready = vids.map((v) => (v.readyState >= 1 ? Promise.resolve() : new Promise((r) => v.addEventListener("loadedmetadata", r, { once: true }))));
+      vids.forEach((v) => { v.loop = false; if (v.preload === "none") v.preload = "metadata"; });
+      Promise.all(ready).then(() => {
+        const seg = vids.map((v) => { const s0 = +v.dataset.inicio || 0; return { v, s0, len: Math.max(0.5, v.duration - s0) }; });
+        const lens = seg.map((x) => x.len);
+        const T = Math.min(Math.max(...lens), Math.min(...lens) * 1.6);
+        seg.forEach((x) => { x.len = Math.min(x.len, T); x.v.playbackRate = x.len / T; x.v.defaultPlaybackRate = x.len / T; });
+        const restart = () => seg.forEach((x) => { x.v.currentTime = x.s0; if (reel.dataset.on !== "0") x.v.play().catch(() => {}); });
+        const lead = seg[0];
+        const check = () => { if (lead.v.currentTime >= lead.s0 + lead.len - 0.05 || lead.v.ended) restart(); };
+        lead.v.addEventListener("timeupdate", check);
+        lead.v.addEventListener("ended", restart);
+        seg.slice(1).forEach((x) => x.v.addEventListener("ended", () => { x.v.pause(); }));
+        restart();
+      });
+    });
+  };
+
   const checks = (items) => `<ul class="checklist">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 150) : ms));
@@ -224,6 +249,7 @@
     $app.innerHTML = `<section class="screen screen--${step.type}">${VIEWS[step.type](step)}</section>`;
     window.scrollTo(0, 0);
     autoplayClips($app);
+    syncReels($app);
     if (AFTER[step.type]) AFTER[step.type](step);
     track("quiz_step", { step: step.id, n: current + 1 });
   }
