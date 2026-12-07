@@ -1,7 +1,17 @@
 (() => {
   "use strict";
 
+  /*
+   * Funil de 9 ecrãs, um por ecrã:
+   * 1 gancho (deslizar) · 2 mini-vídeo · 3 o que não precisas · 4 métodos antigos × método da Cida
+   * 5 conversa com a Cida · 6 prova (resultado real + jogo da banca + áudio real) · 7 sem × com
+   * 8 porquê este preço + revelar o acesso · 9 o que recebes + planos
+   * Tudo o que aparece vem do config.js. Ecrãs sem conteúdo real (vídeo, áudio) são saltados.
+   */
+
   const C = window.QUIZ_CONFIG;
+  const F = C.funil || {};
+  const A = C.abertura || {};
   const $app = document.getElementById("app");
   const $top = document.getElementById("topbar");
   const $bar = document.getElementById("progress");
@@ -9,66 +19,29 @@
   const $back = document.getElementById("back");
   const $promo = document.getElementById("promo");
   const params = new URLSearchParams(location.search);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Conteúdo das perguntas ---------- */
-
-  const ESTILOS = {
-    minimalista: { nome: "Minimalista e delicada", plural: "minimalistas e delicadas", img: "estilo-moderno.webp" },
-    colorida: { nome: "Colorida e moderna", plural: "coloridas e modernas", img: "pecas-8.webp" },
-    flores: { nome: "Com flores", plural: "com flores", img: "pecas-1.webp" },
-  };
-
-  const temDepoimentos = Array.isArray(C.depoimentos) && C.depoimentos.length > 0;
-
-  // Peças com preço real preenchido (abertura.ganho.pecas). Alimentam a caixa de lucro e o jogo da banca.
-  const PECAS = (((C.abertura || {}).ganho || {}).pecas || []).filter(
+  // Peças com preço real preenchido (abertura.ganho.pecas). Alimentam o jogo da banca.
+  const PECAS = ((A.ganho || {}).pecas || []).filter(
     (p) => typeof p.material === "number" && typeof p.venda === "number" && p.venda > p.material
   );
   const banca = { q: PECAS.map(() => 0) };
-  const precoCurso = parseFloat(String(C.preco).replace(/[^\d,.]/g, "").replace(",", ".")) || 0;
+  const num = (s) => parseFloat(String(s || "").replace(/[^\d,.]/g, "").replace(",", ".")) || 0;
+  const precoCurso = num(C.preco);
+  const temCompleto = !!(C.planoCompleto && C.planoCompleto.checkoutUrl);
 
   const STEPS = [
-    { id: "abertura", type: "intro" },
-    {
-      id: "tempo",
-      type: "single",
-      q: "Quanto tempo tens para te dedicares às tuas peças? ⏳",
-      options: [
-        { v: "muito", t: "Tenho bastante tempo livre" },
-        { v: "3h", t: "Cerca de 3 horas por dia" },
-        { v: "pouco", t: "Pouco tempo, porque trabalho" },
-      ],
-    },
-    {
-      id: "orcamento",
-      type: "single",
-      q: "Quanto podias investir em materiais para começar?",
-      options: [
-        { v: "10", t: "Menos de 10 €" },
-        { v: "25", t: "Entre 10 € e 25 €" },
-        { v: "50", t: "Entre 25 € e 50 €" },
-        { v: "50+", t: "Mais de 50 €" },
-      ],
-    },
-    {
-      id: "estilo",
-      type: "image",
-      q: "Que estilo de peça tem mais a ver contigo? 💕",
-      options: Object.keys(ESTILOS).map((k) => ({ v: k, t: ESTILOS[k].nome, img: ESTILOS[k].img })),
-    },
-    { id: "experiencia", type: "objection1" },
-    { id: "custo", type: "objection2" },
-    ...(PECAS.length ? [{ id: "banca", type: "game" }] : []),
-    ...(temDepoimentos ? [{ id: "prova", type: "proof" }] : []),
-    { id: "loading", type: "loading" },
+    { id: "gancho", type: "hook" },
+    ...(F.video ? [{ id: "video", type: "video" }] : []),
+    { id: "crencas", type: "beliefs" },
+    { id: "metodo", type: "method" },
+    { id: "conversa", type: "chat" },
+    { id: "prova", type: "proof" },
+    { id: "contraste", type: "contrast" },
+    { id: "acesso", type: "voucher" },
     { id: "oferta", type: "offer" },
   ];
 
-  const PROGRESS_STEPS = STEPS.filter((s) => !["intro", "loading", "offer"].includes(s.type));
-
-  /* ---------- Estado ---------- */
-
-  const answers = {};
   let current = 0;
 
   /* ---------- Utilitários ---------- */
@@ -76,17 +49,18 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  // Imagem com marcador visível enquanto o ficheiro não existir em public/img/
-  if (/^(localhost|127.0.0.1)$/.test(location.hostname)) document.documentElement.classList.add("dev");
+  // Imagem em falta: no site publicado a caixa some (ou fica a inicial, nas fotos da Cida); no computador local mostra o nome do ficheiro.
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.documentElement.classList.add("dev");
 
   const pic = (name, ratio, alt = "", eager = false) =>
     `<div class="pic" style="aspect-ratio:${ratio}">` +
     `<span class="pic__ph" data-ini="${esc((alt || "").trim().charAt(0))}">${esc(name)}</span>` +
-    // Imagem em falta: no site publicado a caixa some (ou fica a inicial, nas fotos da Cida); no computador local mostra o nome do ficheiro.
     `<img src="img/${esc(name)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('is-missing');this.remove()">` +
     `</div>`;
 
   const checks = (items) => `<ul class="checklist">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 150) : ms));
 
   const track = (event, data = {}) => {
     try {
@@ -95,8 +69,7 @@
     } catch (_) {}
   };
 
-  // Link do checkout (Hotmart) com os parâmetros do anúncio.
-  // A Hotmart guarda a origem da venda em "src" e "sck": se não vierem no URL, são feitos a partir dos utm_*.
+  // Link do checkout (Hotmart) com os parâmetros do anúncio. A Hotmart guarda a origem da venda em "src" e "sck".
   const checkoutLink = (base) => {
     if (!base || base.startsWith("#")) return base || "#";
     const url = new URL(base, location.href);
@@ -112,18 +85,19 @@
     return url.toString();
   };
 
-  /* ---------- Contagem regressiva (só com prazo real em config.prazo) ---------- */
+  const payLine = () => (C.pagamentos ? `<p class="payline">🔒 ${esc(C.pagamentos)}</p>` : "");
+
+  /* ---------- Prazo: só com uma data REAL em config.prazo ---------- */
 
   const prazo = C.prazo ? new Date(C.prazo) : null;
   const prazoValido = () => prazo && !isNaN(prazo) && prazo - Date.now() > 0;
   const fmtPrazo = () =>
-    prazo.toLocaleDateString("pt-PT", { day: "numeric", month: "long" }) +
+    prazo.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" }) +
     " às " +
     prazo.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
 
   function tickPromo() {
-    const showOn = ["intro", "offer"].includes(STEPS[current].type);
-    if (!prazoValido() || !showOn) {
+    if (!prazoValido() || STEPS[current].type !== "offer") {
       $promo.hidden = true;
       return;
     }
@@ -131,8 +105,7 @@
     const d = Math.floor(s / 86400);
     s %= 86400;
     const pad = (n) => String(n).padStart(2, "0");
-    const t = `${d > 0 ? d + "d " : ""}${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-    $promo.innerHTML = `⏳ Oferta especial termina em <strong>${t}</strong>`;
+    $promo.innerHTML = `⏳ Este preço termina em <strong>${d > 0 ? d + "d " : ""}${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}</strong>`;
     $promo.hidden = false;
   }
   setInterval(tickPromo, 1000);
@@ -140,353 +113,32 @@
   /* ---------- Navegação ---------- */
 
   function go(i, { replace = false } = {}) {
-    const state = { i };
-    if (replace) history.replaceState(state, "");
-    else history.pushState(state, "");
+    if (replace) history.replaceState({ i }, "");
+    else history.pushState({ i }, "");
     render(i);
   }
-
   const next = () => go(current + 1);
 
-  window.addEventListener("popstate", (e) => {
-    const i = e.state && Number.isInteger(e.state.i) ? e.state.i : 0;
-    render(STEPS[i].type === "loading" ? i - 1 : i);
-  });
-
+  window.addEventListener("popstate", (e) => render(e.state && Number.isInteger(e.state.i) ? e.state.i : 0));
   $back.addEventListener("click", () => history.back());
 
-  /* ---------- Render ---------- */
-
   function render(i) {
-    const estiloIdx = STEPS.findIndex((s) => s.id === "estilo");
-    if (i > estiloIdx && !answers.estilo) i = 0;
-    current = i;
-    const step = STEPS[i];
+    current = Math.max(0, Math.min(i, STEPS.length - 1));
+    const step = STEPS[current];
 
-    const pIdx = PROGRESS_STEPS.indexOf(step);
-    $top.hidden = pIdx < 0;
-    if (pIdx >= 0) {
-      $bar.style.width = `${((pIdx + 1) / PROGRESS_STEPS.length) * 100}%`;
-      $count.textContent = `${pIdx + 1}/${PROGRESS_STEPS.length}`;
-    }
+    $top.hidden = current === 0;
+    $bar.style.width = `${((current + 1) / STEPS.length) * 100}%`;
+    $count.textContent = `Etapa ${current + 1} de ${STEPS.length}`;
     document.body.dataset.step = step.type;
     tickPromo();
 
     $app.innerHTML = `<section class="screen screen--${step.type}">${VIEWS[step.type](step)}</section>`;
     window.scrollTo(0, 0);
     if (AFTER[step.type]) AFTER[step.type](step);
-    track("quiz_step", { step: step.id });
+    track("quiz_step", { step: step.id, n: current + 1 });
   }
 
-  const header = (step) =>
-    `<h2 class="q">${esc(step.q)}</h2>${step.sub ? `<p class="q-sub">${esc(step.sub)}</p>` : ""}`;
-
-  const priceBox = (id) => `
-    <div class="price">
-      ${C.precoAntigo ? `<span class="price__de">De <s>${esc(C.precoAntigo)}</s> por apenas</span>` : ""}
-      <strong>${esc(C.preco)}</strong>
-      ${C.parcelas ? `<span>${esc(C.parcelas)}</span>` : ""}
-    </div>`;
-
-  const payLine = () => (C.pagamentos ? `<p class="payline">🔒 ${esc(C.pagamentos)}</p>` : "");
-
-  // Conta material → venda → lucro por peça (só linhas com os dois valores preenchidos).
-  const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
-  const ganhoBox = (g) => {
-    const rows = PECAS;
-    if (!g || !rows.length) return "";
-    return `<div class="ganho">
-        <h2 class="ganho__t">${esc(g.titulo)}</h2>
-        <table>
-          <thead><tr><th scope="col">Peça</th><th scope="col">Material</th><th scope="col">Venda</th><th scope="col">Lucro</th></tr></thead>
-          <tbody>${rows
-            .map((p) => `<tr><th scope="row">${esc(p.peca)}</th><td>${euro(p.material)}</td><td>${euro(p.venda)}</td><td><strong>${euro(p.venda - p.material)}</strong></td></tr>`)
-            .join("")}</tbody>
-        </table>
-        ${g.nota ? `<p class="ganho__nota">${esc(g.nota)}</p>` : ""}
-      </div>`;
-  };
-
-  const VIEWS = {
-    intro() {
-      const A = C.abertura;
-      return `
-        <div class="intro">
-          <h1>${esc(A.titulo)}</h1>
-          ${A.tituloNota ? `<p class="intro__nota">${esc(A.tituloNota)}</p>` : ""}
-          ${A.texto.map((p) => `<p>${esc(p)}</p>`).join("")}
-          ${ganhoBox(A.ganho)}
-          ${pic("capa-inicio.webp", "1024/1535", "Mesa Posta de Cordão: aprende a criar peças lindas e decorativas", true)}
-          <button class="btn btn--big" data-next>${esc(A.botao)}</button>
-          <div class="hello">
-            ${pic(C.criadora.foto, "1/1", C.criadora.nome)}
-            <p>${esc(A.apresentacao)}</p>
-          </div>
-          <h2 class="intro__h">O que vais encontrar lá dentro</h2>
-          ${checks(A.lista)}
-          ${pic("beneficios.webp", "1/1", "Peças de mesa posta de cordão: fáceis de fazer e perfeitas para oferecer")}
-          <p class="intro__cta">${esc(A.cta)}</p>
-          <button class="btn btn--big" data-next>${esc(A.botao)}</button>
-        </div>`;
-    },
-
-    single(step) {
-      return `${header(step)}
-        <div class="options">
-          ${step.options
-            .map(
-              (o) => `<button class="option ${answers[step.id] === o.v ? "is-selected" : ""}" data-value="${esc(o.v)}">
-                <span class="option__dot"></span><span>${esc(o.t)}</span></button>`
-            )
-            .join("")}
-        </div>`;
-    },
-
-    image(step) {
-      return `${header(step)}
-        <div class="stack">
-          ${step.options
-            .map(
-              (o) => `<button class="card-opt card-opt--row ${answers[step.id] === o.v ? "is-selected" : ""}" data-value="${esc(o.v)}">
-                ${pic(o.img, "1/1", o.t)}
-                <span class="card-opt__label">${esc(o.t)}</span></button>`
-            )
-            .join("")}
-        </div>`;
-    },
-
-    objection1() {
-      return `
-        <h2 class="q">Cida, preciso de ter experiência para conseguir?</h2>
-        <p class="big-no">NÃO! 🙌</p>
-        ${pic("passo-a-passo.webp", "4/3", "Mãos a enrolar cordão em espiral")}
-        <div class="copy">
-          <p>Mesmo que nunca tenhas feito artesanato, vais conseguir.</p>
-          <p>Eu mostro-te cada detalhe: que materiais escolher, como preparar o cordão e como montar e acabar cada peça.</p>
-          <p>São técnicas simples, explicadas devagar, para fazeres ao teu ritmo. 🤎</p>
-        </div>
-        <button class="btn btn--big" data-next>Quero aprender o passo a passo</button>`;
-    },
-
-    objection2() {
-      return `
-        <h2 class="q">E o custo para começar, é alto? 😬</h2>
-        <p class="big-no">A resposta também é NÃO!</p>
-        ${pic("materiais.webp", "1/1", "Materiais necessários para fazer peças de mesa posta de cordão")}
-        <div class="copy">
-          <p>Para começar, precisas de pouco:</p>
-          <ul class="costs">
-            ${C.custos.map((c) => `<li><span>${esc(c.item)}</span><strong>${esc(c.valor)}</strong></li>`).join("")}
-          </ul>
-          <p>Ou seja, com menos de <strong>${esc(C.custoMinimo)}</strong> já consegues fazer as primeiras peças e começar a aceitar encomendas.</p>
-          <p>Tudo feito em casa, na mesa da cozinha, com ferramentas simples. ✨</p>
-        </div>
-        <button class="btn btn--big" data-next>Quero começar</button>`;
-    },
-
-    // Jogo: a cliente "faz e vende" peças e vê faturação, material e lucro a crescer, com metas para desbloquear.
-    game() {
-      return `
-        <h2 class="q">Vamos simular a tua banca de Natal 🎄</h2>
-        <p class="q-sub">Toca em <strong>+</strong> para fazer e vender peças, e vê quanto fica para ti.</p>
-        <div class="game">
-          <div class="game__goal">
-            <p class="game__goaltxt" id="gGoal"></p>
-            <div class="game__bar"><div class="game__fill" id="gFill"></div></div>
-          </div>
-          <dl class="game__sum">
-            <div><dt>Peças vendidas</dt><dd id="gPecas">0</dd></div>
-            <div><dt>Faturação</dt><dd id="gFat">0 €</dd></div>
-            <div><dt>Material</dt><dd id="gMat">0 €</dd></div>
-            <div class="game__lucro"><dt>Fica para ti</dt><dd id="gLucro">0 €</dd></div>
-          </dl>
-          <ul class="game__items">
-            ${PECAS.map(
-              (p, i) => `<li class="gitem">
-                <span class="gitem__coil" aria-hidden="true"></span>
-                <div class="gitem__txt"><strong>${esc(p.peca)}</strong><span>Vendes por ${euro(p.venda)}</span><span>Material ${euro(p.material)}</span></div>
-                <div class="gitem__ctl">
-                  <button type="button" class="gbtn" data-g="-1" data-i="${i}" aria-label="Menos um ${esc(p.peca)}">−</button>
-                  <output class="gitem__n" id="gq${i}">0</output>
-                  <button type="button" class="gbtn gbtn--add" data-g="1" data-i="${i}" aria-label="Mais um ${esc(p.peca)}">+</button>
-                  <button type="button" class="gbtn gbtn--five" data-g="5" data-i="${i}" aria-label="Mais cinco ${esc(p.peca)}">+5</button>
-                </div>
-              </li>`
-            ).join("")}
-          </ul>
-          <p class="game__badge" id="gBadge" role="status" aria-live="polite"></p>
-        </div>
-        <p class="ganho__nota">Simulação com os preços a que a Cida vende as peças dela. O que tu ganhas depende de quantas peças fazes e vendes.</p>
-        <button class="btn btn--big" data-next>Quero aprender a fazer isto</button>`;
-    },
-
-    proof() {
-      return `
-        <h2 class="q">Vê o que as alunas estão a dizer 🌸</h2>
-        <div class="testis">
-          ${C.depoimentos
-            .map(
-              (d) => `<figure class="testi">
-                ${d.print ? pic(d.print, "9/16", `Mensagem de ${d.nome}`) : ""}
-                ${d.foto ? pic(d.foto, "1/1", `Peça feita por ${d.nome}`) : ""}
-                ${d.texto ? `<blockquote>${esc(d.texto)}</blockquote>` : ""}
-                <figcaption>${esc(d.nome)}${d.instagram ? ` · ${esc(d.instagram)}` : ""}</figcaption>
-              </figure>`
-            )
-            .join("")}
-        </div>
-        <div class="copy">
-          <p>Se chegaste até aqui, já tens o mais importante: vontade de aprender. 💕</p>
-          <p>Vem fazer parte também.</p>
-        </div>
-        <button class="btn btn--big" data-next>Quero aprender o passo a passo</button>`;
-    },
-
-    loading() {
-      return `
-        <div class="loading">
-          <h2 class="q">Estás a poucos instantes de começar a criar as tuas próprias peças ✨</h2>
-          <div class="loadbar"><div class="loadbar__fill" id="loadfill"></div></div>
-          <p class="muted">A montar um pacote personalizado para ti…</p>
-        </div>`;
-    },
-
-    offer() {
-      const E = ESTILOS[answers.estilo];
-      const bump = C.orderBump && C.orderBump.ativo;
-      const depo = temDepoimentos ? C.depoimentos.filter((d) => d.texto).slice(0, 2) : [];
-
-      return `
-        <div class="offer-hero">
-          <p class="eyebrow">Parabéns! 🎉</p>
-          <h1>Estás qualificada para participar no curso ${esc(C.curso.nome)}</h1>
-          <p class="lead">E já preparei tudo para começares pelas peças <strong>${esc(E.plural)}</strong>, com materiais dentro do teu orçamento.</p>
-          ${pic(E.img, "1/1", `Peças ${E.plural}`, true)}
-        </div>
-
-        <div class="offer offer--mini">
-          ${(() => {
-            const t = bancaTotais();
-            return t.lucro > 0
-              ? `<p class="offer--mini__sim">Na tua simulação, com ${t.pecas} ${t.pecas === 1 ? "peça" : "peças"}, ficavas com <strong>${euro(t.lucro)}</strong>.${
-                  precoCurso && t.lucro >= precoCurso ? " Dava para pagar o curso." : ""
-                }</p>`
-              : "";
-          })()}
-          <p class="offer--mini__name">${esc(C.curso.nome)} · <strong>${esc(C.preco)}</strong></p>
-          <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero começar a fazer as minhas peças!</a>
-          ${payLine()}
-        </div>
-
-        <div class="block">
-          <h2>O que vais aprender</h2>
-          ${checks(C.aprender)}
-        </div>
-
-        ${
-          C.bonus && C.bonus.length
-            ? `<div class="block">
-                <h2>E ainda recebes</h2>
-                <ul class="bonus-list">
-                  ${C.bonus
-                    .map((b, k) => `<li><span>🎁</span><div><strong>Bónus ${k + 1}: ${esc(b.titulo)}</strong>${esc(b.descricao)}</div></li>`)
-                    .join("")}
-                </ul>
-              </div>`
-            : ""
-        }
-
-        <p class="delivery">📩 ${esc(C.entrega)}</p>
-
-        <div class="offer" id="oferta">
-          <h2>${esc(C.curso.nome)}</h2>
-          ${priceBox()}
-          ${
-            bump
-              ? `<label class="bump">
-                  <input type="checkbox" id="bump">
-                  ${pic(C.orderBump.imagem, "1/1", C.orderBump.titulo)}
-                  <span><strong>Sim, quero juntar o ${esc(C.orderBump.titulo)} por ${esc(C.orderBump.preco)}</strong>
-                  ${esc(C.orderBump.descricao)}</span>
-                </label>`
-              : ""
-          }
-          <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero começar a fazer as minhas peças!</a>
-          ${payLine()}
-          ${prazoValido() ? `<p class="deadline">Este preço é válido até ${esc(fmtPrazo())}.</p>` : ""}
-          ${
-            C.garantiaDias
-              ? `<div class="guarantee">
-                  <div class="seal"><strong>${C.garantiaDias}</strong><span>dias</span></div>
-                  <p><strong>Garantia de ${C.garantiaDias} dias.</strong> Se não gostares, devolvemos-te o dinheiro. Sem perguntas.</p>
-                </div>`
-              : ""
-          }
-        </div>
-
-        ${
-          depo.length
-            ? `<div class="block">
-                ${depo
-                  .map(
-                    (d) => `<figure class="quote"><blockquote>"${esc(d.texto)}"</blockquote>
-                      <figcaption>${esc(d.instagram || d.nome)}</figcaption></figure>`
-                  )
-                  .join("")}
-              </div>`
-            : ""
-        }
-
-        ${
-          C.galeria && C.galeria.length
-            ? `<div class="block">
-                <h2>Olha o estilo de peças que vais aprender 🍽️</h2>
-                <div class="gallery">${C.galeria.map((g) => pic(g, "1/1", "Peça de mesa posta em cordão")).join("")}</div>
-              </div>`
-            : ""
-        }
-
-        ${
-          C.criadora && C.criadora.nome
-            ? `<div class="block creator">
-                ${pic(C.criadora.foto, "1/1", C.criadora.nome)}
-                <div>
-                  <p class="eyebrow">Quem sou eu</p>
-                  <h3>Sou a ${esc(C.criadora.nome)} 🤎</h3>
-                </div>
-              </div>
-              <div class="copy">${C.criadora.historia.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
-            : ""
-        }
-
-${
-          C.faq && C.faq.length
-            ? `<div class="block">
-                <h2>Perguntas frequentes</h2>
-                <div class="faq">${C.faq
-                  .map((f) => `<details><summary>${esc(f.p)}</summary><p>${esc(f.r.replace("{garantia}", C.garantiaDias))}</p></details>`)
-                  .join("")}</div>
-              </div>`
-            : ""
-        }
-
-                <div class="offer offer--end">
-          <h2>${esc(C.curso.nome)}</h2>
-          ${priceBox()}
-          <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero aprender agora</a>
-          ${payLine()}
-          ${C.garantiaDias ? `<p class="small muted">Garantia de ${C.garantiaDias} dias</p>` : ""}
-        </div>
-
-        <button class="link-btn" id="restart">Refazer o quiz</button>
-
-        <div class="sticky-cta" id="sticky" hidden>
-          <a class="btn btn--cta" href="#oferta">Quero o curso · ${esc(C.preco)}</a>
-        </div>`;
-    },
-  };
-
-  /* ---------- Comportamento depois de desenhar ---------- */
+  /* ---------- Jogo da banca ---------- */
 
   const METAS = [
     { v: precoCurso, t: "o curso pago 🎉" },
@@ -506,127 +158,507 @@ ${
     return { pecas, fat, mat, lucro: fat - mat };
   };
 
-  const AFTER = {
-    game() {
-      const $ = (id) => document.getElementById(id);
-      let reached = METAS.filter((m) => bancaTotais().lucro >= m.v).length;
-      const paint = (popFrom) => {
-        const t = bancaTotais();
-        PECAS.forEach((_, i) => ($("gq" + i).textContent = banca.q[i]));
-        $("gPecas").textContent = t.pecas;
-        $("gFat").textContent = euro(t.fat);
-        $("gMat").textContent = euro(t.mat);
-        $("gLucro").textContent = euro(t.lucro);
-        const nextMeta = METAS.find((m) => t.lucro < m.v);
-        const prev = [...METAS].reverse().find((m) => t.lucro >= m.v);
-        $("gGoal").innerHTML = nextMeta
-          ? `Próxima meta: <strong>${esc(nextMeta.t)}</strong> · faltam ${euro(nextMeta.v - t.lucro)}`
-          : "Chegaste a todas as metas! 🏆";
-        const from = prev ? prev.v : 0;
-        $("gFill").style.width = nextMeta ? `${Math.max(0, Math.min(100, ((t.lucro - from) / (nextMeta.v - from)) * 100))}%` : "100%";
-        const now = METAS.filter((m) => t.lucro >= m.v).length;
-        if (now > reached) {
-          const m = METAS[now - 1];
-          const b = $("gBadge");
-          b.textContent = `Desbloqueaste: ${m.t}`;
-          b.classList.remove("is-pop");
-          void b.offsetWidth;
-          b.classList.add("is-pop");
-          track("game_meta", { meta: m.v });
-        }
-        reached = now;
-        if (popFrom) {
-          const bubble = document.createElement("span");
-          bubble.className = "game__float";
-          bubble.textContent = popFrom.text;
-          popFrom.el.closest(".gitem").appendChild(bubble);
-          setTimeout(() => bubble.remove(), 900);
-        }
-      };
-      $app.querySelector(".game").addEventListener("click", (ev) => {
-        const b = ev.target.closest("[data-g]");
-        if (!b) return;
-        const i = +b.dataset.i, d = +b.dataset.g;
-        const before = banca.q[i];
-        banca.q[i] = Math.max(0, Math.min(999, before + d));
-        const diff = banca.q[i] - before;
-        if (!diff) return;
-        const lucroPeca = PECAS[i].venda - PECAS[i].material;
-        paint(diff > 0 ? { el: b, text: "+" + euro(diff * lucroPeca) } : null);
-      });
-      paint();
+  const gameHTML = () => `
+    <div class="game">
+      <h3 class="game__t">Simula a tua banca de Natal 🎄</h3>
+      <p class="game__sub">Toca em <strong>+</strong> para fazer e vender peças.</p>
+      <div class="game__goal">
+        <p class="game__goaltxt" id="gGoal"></p>
+        <div class="game__bar"><div class="game__fill" id="gFill"></div></div>
+      </div>
+      <dl class="game__sum">
+        <div><dt>Peças vendidas</dt><dd id="gPecas">0</dd></div>
+        <div><dt>Faturação</dt><dd id="gFat">0 €</dd></div>
+        <div><dt>Material</dt><dd id="gMat">0 €</dd></div>
+        <div class="game__lucro"><dt>Fica para ti</dt><dd id="gLucro">0 €</dd></div>
+      </dl>
+      <ul class="game__items">
+        ${PECAS.map(
+          (p, i) => `<li class="gitem">
+            <span class="gitem__coil" aria-hidden="true"></span>
+            <div class="gitem__txt"><strong>${esc(p.peca)}</strong><span>Vendes por ${euro(p.venda)}</span><span>Material ${euro(p.material)}</span></div>
+            <div class="gitem__ctl">
+              <button type="button" class="gbtn" data-g="-1" data-i="${i}" aria-label="Menos um ${esc(p.peca)}">−</button>
+              <output class="gitem__n" id="gq${i}">0</output>
+              <button type="button" class="gbtn gbtn--add" data-g="1" data-i="${i}" aria-label="Mais um ${esc(p.peca)}">+</button>
+              <button type="button" class="gbtn gbtn--five" data-g="5" data-i="${i}" aria-label="Mais cinco ${esc(p.peca)}">+5</button>
+            </div>
+          </li>`
+        ).join("")}
+      </ul>
+      <p class="game__badge" id="gBadge" role="status" aria-live="polite"></p>
+      <p class="ganho__nota">Simulação com os preços a que a Cida vende as peças dela. O que tu ganhas depende de quantas peças fazes e vendes.</p>
+    </div>`;
+
+  function startGame() {
+    const $ = (id) => document.getElementById(id);
+    let reached = METAS.filter((m) => bancaTotais().lucro >= m.v).length;
+    const paint = (pop) => {
+      const t = bancaTotais();
+      PECAS.forEach((_, i) => ($("gq" + i).textContent = banca.q[i]));
+      $("gPecas").textContent = t.pecas;
+      $("gFat").textContent = euro(t.fat);
+      $("gMat").textContent = euro(t.mat);
+      $("gLucro").textContent = euro(t.lucro);
+      const nextMeta = METAS.find((m) => t.lucro < m.v);
+      const prev = [...METAS].reverse().find((m) => t.lucro >= m.v);
+      $("gGoal").innerHTML = nextMeta
+        ? `Próxima meta: <strong>${esc(nextMeta.t)}</strong> · faltam ${euro(nextMeta.v - t.lucro)}`
+        : "Chegaste a todas as metas! 🏆";
+      const from = prev ? prev.v : 0;
+      $("gFill").style.width = nextMeta ? `${Math.max(0, Math.min(100, ((t.lucro - from) / (nextMeta.v - from)) * 100))}%` : "100%";
+      const now = METAS.filter((m) => t.lucro >= m.v).length;
+      if (now > reached) {
+        const b = $("gBadge");
+        b.textContent = `Desbloqueaste: ${METAS[now - 1].t}`;
+        b.classList.remove("is-pop");
+        void b.offsetWidth;
+        b.classList.add("is-pop");
+        confetti(b, 18);
+        track("game_meta", { meta: METAS[now - 1].v });
+      }
+      reached = now;
+      if (pop) {
+        const bubble = document.createElement("span");
+        bubble.className = "game__float";
+        bubble.textContent = pop.text;
+        pop.el.closest(".gitem").appendChild(bubble);
+        setTimeout(() => bubble.remove(), 900);
+      }
+    };
+    $app.querySelector(".game").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-g]");
+      if (!b) return;
+      const i = +b.dataset.i;
+      const before = banca.q[i];
+      banca.q[i] = Math.max(0, Math.min(999, before + +b.dataset.g));
+      const diff = banca.q[i] - before;
+      if (!diff) return;
+      paint(diff > 0 ? { el: b, text: "+" + euro(diff * (PECAS[i].venda - PECAS[i].material)) } : null);
+    });
+    paint();
+  }
+
+  /* ---------- Confetes (ecrã 8 e metas do jogo) ---------- */
+
+  function confetti(anchor, n = 40) {
+    if (reduceMotion) return;
+    const r = anchor.getBoundingClientRect();
+    const colors = ["#d3a04a", "#46562c", "#e6bb6a", "#a8332a", "#ffffff", "#b98b4c"];
+    for (let k = 0; k < n; k++) {
+      const p = document.createElement("i");
+      p.className = "confetti";
+      p.style.left = r.left + r.width / 2 + "px";
+      p.style.top = r.top + r.height / 2 + "px";
+      p.style.background = colors[k % colors.length];
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 80 + Math.random() * 140;
+      p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      p.style.setProperty("--dy", Math.sin(ang) * dist - 60 + "px");
+      p.style.setProperty("--rot", Math.random() * 720 - 360 + "deg");
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1100);
+    }
+  }
+
+  /* ---------- Ecrãs ---------- */
+
+  const btnNext = (t, extra = "") => `<button class="btn btn--big" data-next ${extra}>${esc(t)}</button>`;
+
+  const VIEWS = {
+    // 1. Gancho e microcompromisso
+    hook() {
+      return `
+        <div class="hook">
+          ${pic("capa-inicio.webp", "1024/1535", "Mesa Posta de Cordão: aprende a criar peças lindas e decorativas", true)}
+          <div class="hook__body">
+            <h1>${esc(A.titulo)}</h1>
+            ${A.tituloNota ? `<p class="intro__nota">${esc(A.tituloNota)}</p>` : ""}
+            ${F.sub ? `<p class="lead">${esc(F.sub)}</p>` : ""}
+            <div class="swipe" id="swipe">
+              <span class="swipe__label">${esc(F.deslizar || "Desliza para começar")}</span>
+              <button type="button" class="swipe__knob" id="swipeKnob" aria-label="${esc(F.deslizar || "Começar")}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>`;
     },
 
+    // 2. Mini-vídeo (só com vídeo real em funil.video)
+    video() {
+      return `
+        <h2 class="q">${esc(F.videoTitulo || "")}</h2>
+        <div class="vsl">
+          <video id="vsl" src="${esc(/^https?:/.test(F.video) ? F.video : "img/" + F.video)}" poster="img/${esc(F.videoCapa || "")}" playsinline preload="metadata"></video>
+          <button type="button" class="vsl__play" id="vslPlay" aria-label="Ver o vídeo">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+        ${btnNext("Continuar", 'id="vslNext" hidden')}`;
+    },
 
-    loading() {
-      const fill = document.getElementById("loadfill");
-      requestAnimationFrame(() => (fill.style.width = "100%"));
+    // 3. Quebra de crenças
+    beliefs() {
+      const N = F.naoPrecisas || { itens: [] };
+      return `
+        <h2 class="q">${esc(N.titulo)}</h2>
+        <ul class="nolist">${N.itens.map((t) => `<li><span class="nolist__x" aria-hidden="true">✕</span><span>${esc(t)}</span></li>`).join("")}</ul>
+        <p class="nolist__yes">Só precisas de cordão, cola quente e vontade de aprender. ✨</p>
+        ${btnNext("Entender como funciona")}`;
+    },
+
+    // 4. Métodos antigos × método da Cida
+    method() {
+      const M = F.metodo || {};
+      return `
+        <h2 class="q">Esquece o que já tentaste</h2>
+        <div class="vs">
+          ${(F.inimigos || [])
+            .map((e) => `<div class="vs__old"><strong><s>${esc(e.t)}</s></strong><span>${esc(e.d)}</span></div>`)
+            .join("")}
+          <div class="vs__new">
+            <p class="vs__tag">A alternativa</p>
+            <strong>${esc(M.nome)}</strong>
+            <span>${esc(M.d)}</span>
+          </div>
+        </div>
+        ${btnNext("Ver na prática")}`;
+    },
+
+    // 5. Conversa com a Cida
+    chat() {
+      return `
+        <div class="chat">
+          <div class="chat__head">
+            ${pic(C.criadora.foto, "1/1", C.criadora.nome)}
+            <div><strong>${esc(C.criadora.nome)} <span class="chat__ok" aria-label="Conta verificada">✓</span></strong><span class="chat__st" id="chatSt">online</span></div>
+          </div>
+          <div class="chat__log" id="chatLog" aria-live="polite"></div>
+          <div class="chat__replies" id="chatReplies"></div>
+        </div>
+        ${btnNext("Continuar", 'id="chatNext" hidden')}`;
+    },
+
+    // 6. Prova: resultado real da Cida + jogo (com preços reais) + áudio (só real)
+    proof() {
+      const D = F.audioDepoimento;
+      return `
+        <h2 class="q">O resultado da Cida, num só Natal</h2>
+        <div class="result">
+          <p class="result__n"><span id="countUp">0</span> €</p>
+          <p class="result__l">faturados com peças de cordão feitas em casa</p>
+          <div class="result__coils" aria-hidden="true">${Array.from({ length: 8 }, (_, k) => `<span style="--d:${0.15 + k * 0.12}s"></span>`).join("")}</div>
+          ${A.tituloNota ? `<p class="ganho__nota">${esc(A.tituloNota)}</p>` : ""}
+        </div>
+        ${PECAS.length ? gameHTML() : ""}
+        ${
+          D && D.audio
+            ? `<div class="voice">
+                <button type="button" class="voice__play" id="voicePlay" aria-label="Ouvir a mensagem de ${esc(D.nome)}">▶</button>
+                <div class="voice__wave" aria-hidden="true">${Array.from({ length: 28 }, (_, k) => `<i style="--h:${20 + ((k * 37) % 70)}%"></i>`).join("")}</div>
+                <audio id="voiceAudio" src="img/${esc(D.audio)}" preload="none"></audio>
+              </div>
+              <p class="voice__txt">"${esc(D.transcricao)}" <strong>${esc(D.nome)}</strong></p>`
+            : ""
+        }
+        ${btnNext("Continuar")}`;
+    },
+
+    // 7. Sem × com
+    contrast() {
+      const K = F.contraste || { sem: [], com: [] };
+      return `
+        <h2 class="q">Daqui a uns meses, qual destas queres ser?</h2>
+        <div class="duo">
+          <div class="duo__sem"><h3>Se continuares como estás</h3><ul>${K.sem.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          <div class="duo__com"><h3>Com o curso ${esc(C.curso.nome)}</h3><ul>${K.com.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+        </div>
+        ${btnNext("Quero a segunda opção")}`;
+    },
+
+    // 8. Porquê este preço + revelar o acesso
+    voucher() {
+      const de = num(C.precoAntigo);
+      const pct = de > precoCurso ? Math.round((1 - precoCurso / de) * 100) : 0;
+      return `
+        <h2 class="q">Porque é que o curso custa tão pouco?</h2>
+        <div class="copy">${(F.justificativa || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+        <div class="voucher" id="voucher">
+          <div class="voucher__front">
+            <p class="voucher__k">O teu acesso ao curso</p>
+            <p class="voucher__hint">Toca para revelar o teu preço</p>
+            <button type="button" class="btn btn--cta voucher__btn" id="voucherBtn">Revelar o meu preço</button>
+          </div>
+          <div class="voucher__back" hidden>
+            <p class="voucher__k">${esc(C.curso.nome)}</p>
+            ${pct ? `<p class="voucher__de">De <s>${esc(C.precoAntigo)}</s> · menos ${pct}%</p>` : ""}
+            <p class="voucher__price">${esc(C.preco)}</p>
+            <p class="voucher__inc">Acesso completo${C.bonus && C.bonus.length ? ` + ${C.bonus.length} bónus` : ""} · garantia de ${C.garantiaDias} dias</p>
+          </div>
+        </div>
+        ${btnNext("Ver tudo o que recebo", 'id="voucherNext" hidden')}`;
+    },
+
+    // 9. Entregáveis + planos
+    offer() {
+      const t = bancaTotais();
+      const plano = (o) => `
+        <div class="plan ${o.destaque ? "plan--top" : ""}">
+          ${o.destaque && temCompleto ? `<p class="plan__tag">Recomendado</p>` : ""}
+          <h3>${esc(o.nome)}</h3>
+          <p class="plan__inc">${esc(o.inclui)}</p>
+          ${o.de ? `<p class="plan__de">De <s>${esc(o.de)}</s></p>` : ""}
+          <p class="plan__price">${esc(o.preco)}</p>
+          <a class="btn btn--big btn--cta js-cta" data-plano="${esc(o.id)}" href="${esc(checkoutLink(o.url))}">${esc(o.botao)}</a>
+        </div>`;
+      return `
+        <div class="offer-top">
+          <h1>Está tudo pronto para começares 🤎</h1>
+          ${
+            t.lucro > 0
+              ? `<p class="offer--mini__sim">Na tua simulação, com ${t.pecas} ${t.pecas === 1 ? "peça" : "peças"}, ficavas com <strong>${euro(t.lucro)}</strong>.${
+                  precoCurso && t.lucro >= precoCurso ? " Dava para pagar o curso." : ""
+                }</p>`
+              : ""
+          }
+        </div>
+
+        <div class="block">
+          <h2>O que recebes logo a seguir à compra</h2>
+          ${checks(C.aprender)}
+          ${
+            C.bonus && C.bonus.length
+              ? `<ul class="bonus-list">${C.bonus
+                  .map((b, k) => `<li><span>🎁</span><div><strong>Bónus ${k + 1}: ${esc(b.titulo)}</strong>${esc(b.descricao)}</div></li>`)
+                  .join("")}</ul>`
+              : ""
+          }
+          <p class="delivery">📩 ${esc(C.entrega)}</p>
+        </div>
+
+        ${C.galeria && C.galeria.length ? `<div class="scroller">${C.galeria.map((g) => pic(g, "1/1", "Peça de mesa posta em cordão")).join("")}</div>` : ""}
+
+        <div class="plans" id="oferta">
+          ${prazoValido() ? `<p class="deadline">Válido até ${esc(fmtPrazo())}</p>` : ""}
+          ${plano({ id: "curso", nome: C.curso.nome, inclui: "O curso completo" + (C.bonus && C.bonus.length ? " e os bónus" : "") + ".", de: C.precoAntigo, preco: C.preco, url: C.checkoutUrl, botao: "Quero o curso", destaque: !temCompleto })}
+          ${
+            temCompleto
+              ? plano({ id: "completo", nome: C.planoCompleto.nome, inclui: C.planoCompleto.inclui, preco: C.planoCompleto.preco, url: C.planoCompleto.checkoutUrl, botao: "Quero o pack completo", destaque: true })
+              : ""
+          }
+          ${payLine()}
+          ${
+            C.garantiaDias
+              ? `<div class="guarantee">
+                  <div class="seal"><strong>${C.garantiaDias}</strong><span>dias</span></div>
+                  <p><strong>Garantia incondicional de ${C.garantiaDias} dias.</strong> Se não gostares, pedes o reembolso pela Hotmart e devolvemos-te o dinheiro, sem perguntas.</p>
+                </div>`
+              : ""
+          }
+        </div>
+
+        ${
+          C.faq && C.faq.length
+            ? `<div class="block">
+                <h2>Perguntas frequentes</h2>
+                <div class="faq">${C.faq
+                  .map((f) => `<details><summary>${esc(f.p)}</summary><p>${esc(f.r.replace("{garantia}", C.garantiaDias))}</p></details>`)
+                  .join("")}</div>
+              </div>`
+            : ""
+        }
+
+        <button class="link-btn" id="restart">Voltar ao início</button>
+
+        <div class="sticky-cta" id="sticky" hidden>
+          <a class="btn btn--cta" href="#oferta">Quero o curso · ${esc(C.preco)}</a>
+        </div>`;
+    },
+  };
+
+  /* ---------- Comportamento de cada ecrã ---------- */
+
+  const AFTER = {
+    hook() {
+      const track_ = document.getElementById("swipe");
+      const knob = document.getElementById("swipeKnob");
+      let startX = 0, dx = 0, dragging = false, done = false;
+      const max = () => track_.clientWidth - knob.offsetWidth - 8;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        knob.style.transform = `translateX(${max()}px)`;
+        track_.classList.add("is-done");
+        track("swipe_start");
+        setTimeout(next, 260);
+      };
+      knob.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        knob.setPointerCapture(e.pointerId);
+        knob.style.transition = "none";
+      });
+      knob.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        dx = Math.max(0, Math.min(max(), e.clientX - startX));
+        knob.style.transform = `translateX(${dx}px)`;
+        track_.style.setProperty("--p", dx / max());
+      });
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        knob.style.transition = "";
+        // Deslizar mais de metade, ou um toque simples (sem arrastar), avança.
+        if (dx > max() * 0.5 || dx < 4) finish();
+        else {
+          knob.style.transform = "";
+          track_.style.setProperty("--p", 0);
+        }
+        dx = 0;
+      };
+      knob.addEventListener("pointerup", end);
+      knob.addEventListener("pointercancel", end);
+      knob.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+          e.preventDefault();
+          finish();
+        }
+      });
+    },
+
+    video() {
+      const v = document.getElementById("vsl");
+      const play = document.getElementById("vslPlay");
+      const nx = document.getElementById("vslNext");
+      play.addEventListener("click", () => {
+        v.controls = true;
+        v.play();
+        play.hidden = true;
+        track("video_play");
+      });
+      setTimeout(() => (nx.hidden = false), 8000);
+      v.addEventListener("ended", () => (nx.hidden = false));
+    },
+
+    async chat() {
+      const log = document.getElementById("chatLog");
+      const replies = document.getElementById("chatReplies");
+      const st = document.getElementById("chatSt");
+      const nx = document.getElementById("chatNext");
       const myStep = current;
-      setTimeout(() => {
-        if (current === myStep) go(myStep + 1, { replace: true });
-      }, 3600);
+      const add = (txt, who) => {
+        const b = document.createElement("p");
+        b.className = `bubble bubble--${who}`;
+        b.textContent = txt;
+        log.appendChild(b);
+        b.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+      };
+      for (const bloco of F.chat || []) {
+        for (const m of bloco.cida) {
+          if (current !== myStep) return;
+          st.textContent = "a escrever…";
+          const typing = document.createElement("p");
+          typing.className = "bubble bubble--cida bubble--typing";
+          typing.innerHTML = "<i></i><i></i><i></i>";
+          log.appendChild(typing);
+          await wait(700 + Math.min(m.length * 18, 1400));
+          typing.remove();
+          st.textContent = "online";
+          add(m, "cida");
+          await wait(350);
+        }
+        if (current !== myStep) return;
+        await new Promise((res) => {
+          replies.innerHTML = `<button type="button" class="reply">${esc(bloco.resposta)}</button>`;
+          replies.firstChild.addEventListener("click", () => {
+            replies.innerHTML = "";
+            add(bloco.resposta, "eu");
+            track("chat_reply", { r: bloco.resposta });
+            res();
+          });
+        });
+        await wait(400);
+      }
+      nx.hidden = false;
+      nx.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    },
+
+    proof() {
+      const el = document.getElementById("countUp");
+      const target = 3000;
+      const t0 = performance.now();
+      const dur = reduceMotion ? 1 : 1600;
+      const tick = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3)))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      requestAnimationFrame(() => document.querySelector(".result__coils").classList.add("is-on"));
+      if (PECAS.length) startGame();
+      const vp = document.getElementById("voicePlay");
+      if (vp) {
+        const au = document.getElementById("voiceAudio");
+        vp.addEventListener("click", () => {
+          if (au.paused) {
+            au.play();
+            vp.textContent = "❚❚";
+          } else {
+            au.pause();
+            vp.textContent = "▶";
+          }
+        });
+        au.addEventListener("ended", () => (vp.textContent = "▶"));
+      }
+    },
+
+    voucher() {
+      const btn = document.getElementById("voucherBtn");
+      const card = document.getElementById("voucher");
+      btn.addEventListener("click", () => {
+        card.classList.add("is-open");
+        card.querySelector(".voucher__front").hidden = true;
+        card.querySelector(".voucher__back").hidden = false;
+        confetti(card, 60);
+        document.getElementById("voucherNext").hidden = false;
+        track("voucher_open");
+      });
     },
 
     offer() {
-      track("quiz_result", { estilo: answers.estilo, tempo: answers.tempo, orcamento: answers.orcamento });
       if (window.fbq) window.fbq("track", "ViewContent", { content_name: C.curso.nome });
-
-      const ctas = $app.querySelectorAll(".js-cta");
-      const bump = document.getElementById("bump");
-      if (bump) {
-        bump.addEventListener("change", () => {
-          const href = checkoutLink(bump.checked ? C.orderBump.checkoutUrl : C.checkoutUrl);
-          ctas.forEach((a) => (a.href = href));
-          track("order_bump", { ativo: bump.checked });
-        });
-      }
-      ctas.forEach((a) =>
+      $app.querySelectorAll(".js-cta").forEach((a) =>
         a.addEventListener("click", () => {
           // InitiateCheckout e Purchase são enviados pela integração do Meta Pixel na Hotmart (evita duplicados).
-          track("checkout_click", { estilo: answers.estilo, bump: !!(bump && bump.checked) });
+          track("checkout_click", { plano: a.dataset.plano });
         })
       );
-
       document.getElementById("restart").addEventListener("click", () => {
-        Object.keys(answers).forEach((k) => delete answers[k]);
-      banca.q = PECAS.map(() => 0);
+        banca.q = PECAS.map(() => 0);
         go(0);
       });
 
-      // Botão fixo no fundo: aparece depois do topo e some quando há um preço à vista
+      // Botão fixo no fundo: aparece quando os planos não estão à vista
       const sticky = document.getElementById("sticky");
-      const hero = $app.querySelector(".offer-hero");
-      const offers = $app.querySelectorAll(".offer");
-      let heroOut = false;
-      const visible = new Set();
-      const update = () => (sticky.hidden = !(heroOut && visible.size === 0));
-      new IntersectionObserver(([en]) => {
-        heroOut = !en.isIntersecting && en.boundingClientRect.top < 0;
-        update();
-      }).observe(hero);
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
-        update();
-      });
-      offers.forEach((o) => io.observe(o));
+      const plans = document.getElementById("oferta");
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (STEPS[current].type !== "offer") return;
+          const r = plans.getBoundingClientRect();
+          sticky.hidden = window.scrollY < 300 || (r.top < innerHeight && r.bottom > 0);
+        },
+        { passive: true }
+      );
     },
   };
 
   /* ---------- Cliques ---------- */
 
   $app.addEventListener("click", (ev) => {
-    const step = STEPS[current];
-    const el = ev.target.closest("button, a");
-    if (!el) return;
-
-    if (el.hasAttribute("data-next") && !el.disabled) return next();
-
-    if (el.dataset.value !== undefined) {
-      answers[step.id] = el.dataset.value;
-      $app.querySelectorAll("[data-value]").forEach((b) => b.classList.toggle("is-selected", b === el));
-      track("quiz_answer", { step: step.id, value: el.dataset.value });
-      setTimeout(next, 260);
-    }
+    const el = ev.target.closest("[data-next]");
+    if (el && !el.disabled && !el.hidden) next();
   });
 
   /* ---------- Meta Pixel (opcional) ---------- */

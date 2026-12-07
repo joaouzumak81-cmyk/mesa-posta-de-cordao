@@ -76,7 +76,90 @@ window.QUIZ_CONFIG = {
     botao: "Quero aprender",
   },
 
-  // ---------- Etapa 6: custo dos materiais (estimativas: confirma os preços) ----------
+  // ---------- Funil de 9 ecrãs (gancho → oferta) ----------
+  // O título e a nota do ecrã 1 são abertura.titulo e abertura.tituloNota, acima.
+  funil: {
+    // Ecrã 1
+    sub: "Sem máquinas, sem ateliê e sem experiência: só cordão, cola quente e as tuas mãos.",
+    deslizar: "Desliza para começar",
+
+    // Ecrã 2: mini-vídeo da Cida. Vazio = o ecrã é saltado (não mostramos um vídeo que não existe).
+    // Põe o ficheiro em public/img/ (ex.: "video-cida.mp4") ou um link direto para um .mp4.
+    video: "", // TODO
+    videoCapa: "capa-inicio.webp",
+    videoTitulo: "Vê como faço um sousplat do zero 🎥",
+
+    // Ecrã 3. TODO: confirma que cada linha é verdade para o curso.
+    naoPrecisas: {
+      titulo: "Para fazeres as tuas primeiras peças, não vais precisar de:",
+      itens: [
+        "Ter experiência em artesanato",
+        "Comprar máquinas ou ferramentas caras",
+        "Saber desenhar ou criar moldes",
+        "Ter uma loja ou um ateliê",
+      ],
+    },
+
+    // Ecrã 4: o que ela já conhece e não resultou × o método do curso. TODO: dá o nome que a Cida usa.
+    inimigos: [
+      { t: "Crochê e tricô", d: "Semanas para acabar uma peça e anos até ganhares mão." },
+      { t: "Revender produtos de catálogo", d: "Margem pequena e peças iguais às de toda a gente." },
+    ],
+    metodo: {
+      nome: "Método Espiral de Cordão", // TODO
+      d: "Molde pronto, cordão enrolado em espiral e acabamento com cola quente: peças com ar de loja, feitas na mesa da cozinha.",
+    },
+
+    // Ecrã 5: conversa com a Cida. Cada bloco: mensagens dela e a resposta rápida que a cliente toca.
+    chat: [
+      { cida: ["Olá! Sou a Cida 🌸", "Posso mostrar-te como faço as minhas peças de cordão?"], resposta: "Sim, quero ver!" },
+      {
+        cida: [
+          "É simples: imprimes o molde, enrolas o cordão em espiral por cima e vais fixando com cola quente.",
+          "No fim, um acabamento bem feito e tens um sousplat com ar de loja.",
+        ],
+        resposta: "E dá para vender?",
+      },
+      {
+        cida: ["Dá! No Natal faturei 3 000 € com as minhas peças. 🎄", "No curso ensino-te também a pôr preço e a encontrar clientes."],
+        resposta: "Quero saber mais",
+      },
+    ],
+
+    // Ecrã 6: depoimento em áudio. Só um REAL, com autorização. Vazio = não aparece.
+    // Ex.: { audio: "depo-ana.mp3", nome: "Ana, Braga", transcricao: "Vendi os meus primeiros…" }
+    audioDepoimento: null, // TODO (opcional)
+
+    // Ecrã 7
+    contraste: {
+      sem: [
+        "Ver peças lindas no Instagram e achar que não és capaz",
+        "Gastar em materiais sem saber por onde começar",
+        "Continuar sem um rendimento só teu",
+      ],
+      com: [
+        "Fazer peças com acabamento de loja, ao teu ritmo",
+        "Saber exatamente que materiais comprar",
+        "Pôr preço e vender para amigas, feiras e redes",
+      ],
+    },
+
+    // Ecrã 8
+    justificativa: [
+      "Gravei o curso uma vez e a Hotmart entrega-o a todas as alunas. Por isso consigo pôr um preço baixo.",
+      "Quero que o preço não seja a razão para não começares.",
+    ],
+  },
+
+  // Ecrã 9: segundo plano (curso + Pack Ano Novo). Só aparece com um link de checkout que inclua o Pack.
+  planoCompleto: {
+    nome: "Curso + Pack Ano Novo",
+    preco: "25,80 €",
+    inclui: "Tudo do curso, mais moldes e aulas de marcadores de prato em cordão dourado e prateado para a passagem de ano.",
+    checkoutUrl: "", // TODO: link Hotmart com o Pack (depois de o Pack ser aprovado)
+  },
+
+  // ---------- Custo dos materiais (estimativas: confirma os preços) ----------
   custos: [
     { item: "Pistola de cola quente, barras de cola e tesoura", valor: "cerca de 10 a 15 €" },
     { item: "Cordão (juta ou algodão) e cores para personalizar", valor: "cerca de 5 a 10 € por rolo" },
