@@ -423,6 +423,13 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 /* 2. Vídeo */
 .vsl { position: relative; margin-top: 16px; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 9 / 16; max-height: 64vh; margin-left: auto; margin-right: auto; }
 .vsl video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-note { margin: 10px 2px 0; font-size: 13px; color: var(--muted); text-align: center; }
+.block--galeria .media-note { text-align: left; }
+.pic--vid { background: #e9e4da; }
+.pic--vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic[data-nota] { position: relative; }
+.pic[data-nota]::after { content: attr(data-nota); position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(31, 42, 31, .72); color: #fff; font-size: 12px; font-weight: 600; }
+.bubble--foto video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 11px; background: #e9e4da; }
 .vsl__play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border: 0; border-radius: 50%; background: var(--cta); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 10px rgba(30, 158, 85, .3); }
 
 /* 3. Não vais precisar de */
@@ -562,4 +569,9 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
   .plans > :not(.plan) { grid-column: 1 / -1; }
   .gallery { gap: 12px; }
   .sticky-cta { display: none; }
+}
+
+/* galeria com fotos e vídeos: 3 por linha visível no computador */
+@media (min-width: 960px) {
+  .block--galeria .scroller { grid-auto-columns: calc((100% - 20px) / 3); margin: 16px 0 0; padding: 0 0 6px; }
 }

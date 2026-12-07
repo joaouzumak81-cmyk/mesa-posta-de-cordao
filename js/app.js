@@ -58,6 +58,21 @@
     `<img src="img/${esc(name)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('is-missing');this.remove()">` +
     `</div>`;
 
+  // Vídeo sempre sem som: muted, sem controlos, em repetição. Só toca quando está no ecrã.
+  const isVid = (n) => /.mp4$/i.test(n);
+  const vidSrc = (n) => (/^https?:/.test(n) ? n : "img/" + n);
+  const clip = (name, ratio, alt = "") =>
+    `<div class="pic pic--vid" style="aspect-ratio:${ratio}">` +
+    `<video src="${esc(vidSrc(name))}#t=0.1" muted loop playsinline preload="metadata" aria-label="${esc(alt)}" disablepictureinpicture onerror="this.parentNode.remove()"></video>` +
+    `</div>`;
+  const autoplayClips = (root) => {
+    const vids = root.querySelectorAll("video[muted], .pic--vid video, .bubble--foto video");
+    vids.forEach((v) => { v.muted = true; v.defaultMuted = true; });
+    if (!("IntersectionObserver" in window)) return vids.forEach((v) => v.play().catch(() => {}));
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.35 });
+    vids.forEach((v) => io.observe(v));
+  };
+
   const checks = (items) => `<ul class="checklist">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const euro = (n) => n.toLocaleString("pt-PT", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 150) : ms));
@@ -290,11 +305,9 @@
       return `
         <h2 class="q">${esc(F.videoTitulo || "")}</h2>
         <div class="vsl">
-          <video id="vsl" src="${esc(/^https?:/.test(F.video) ? F.video : "img/" + F.video)}" poster="img/${esc(F.videoCapa || "")}" playsinline preload="metadata"></video>
-          <button type="button" class="vsl__play" id="vslPlay" aria-label="Ver o vídeo">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          </button>
+          <video id="vsl" src="${esc(vidSrc(F.video))}#t=0.1" muted autoplay loop playsinline preload="auto" disablepictureinpicture></video>
         </div>
+        ${F.videoNota ? `<p class="media-note">${esc(F.videoNota)}</p>` : ""}
         ${btnNext("Continuar", 'id="vslNext" hidden')}`;
     },
 
@@ -304,7 +317,7 @@
       return `
         <h2 class="q">${esc(N.titulo)}</h2>
         <ul class="nolist">${N.itens.map((t) => `<li><span class="nolist__x" aria-hidden="true">✕</span><span>${esc(t)}</span></li>`).join("")}</ul>
-        <p class="nolist__yes">Só precisas de cordão, cola quente e vontade de aprender. ✨</p>
+        <p class="nolist__yes">Só precisas de cordão, uma agulha de crochê ou cola quente, e vontade de aprender. ✨</p>
         ${btnNext("Entender como funciona")}`;
     },
 
@@ -437,7 +450,22 @@
           <p class="delivery">📩 ${esc(C.entrega)}</p>
         </div>
 
-        ${C.galeria && C.galeria.length ? `<div class="scroller">${C.galeria.map((g) => pic(g, "1/1", "Peça de mesa posta em cordão")).join("")}</div>` : ""}
+        ${
+          C.galeria && C.galeria.length
+            ? `<div class="block block--galeria">
+                <h2>Peças como as que vais aprender a fazer</h2>
+                <div class="scroller">${C.galeria
+                  .map((g) => {
+                    const it = typeof g === "string" ? { src: g } : g;
+                    const alt = "Peça de mesa posta em cordão";
+                    const tile = isVid(it.src) ? clip(it.src, "4/5", alt) : pic(it.src, "4/5", alt);
+                    return it.nota ? tile.replace('<div class="pic', `<div data-nota="${esc(it.nota)}" class="pic`) : tile;
+                  })
+                  .join("")}</div>
+                ${C.galeriaNota ? `<p class="media-note">${esc(C.galeriaNota)}</p>` : ""}
+              </div>`
+            : ""
+        }
 
         <div class="plans" id="oferta">
           ${prazoValido() ? `<p class="deadline">Válido até ${esc(fmtPrazo())}</p>` : ""}
@@ -529,16 +557,11 @@
 
     video() {
       const v = document.getElementById("vsl");
-      const play = document.getElementById("vslPlay");
       const nx = document.getElementById("vslNext");
-      play.addEventListener("click", () => {
-        v.controls = true;
-        v.play();
-        play.hidden = true;
-        track("video_play");
-      });
-      setTimeout(() => (nx.hidden = false), 8000);
-      v.addEventListener("ended", () => (nx.hidden = false));
+      v.muted = true;
+      v.play().catch(() => {});
+      v.addEventListener("playing", () => track("video_play"), { once: true });
+      setTimeout(() => (nx.hidden = false), 5000);
     },
 
     async chat() {
@@ -553,9 +576,13 @@
         if (typeof msg === "object") {
           b.classList.add("bubble--foto");
           b.innerHTML =
-            `<img src="img/${esc(msg.foto)}" alt="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()">` +
+            (msg.video
+              ? `<video src="${esc(vidSrc(msg.video))}#t=0.1" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-label="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()"></video>`
+              : `<img src="img/${esc(msg.foto)}" alt="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()">`) +
             (msg.legenda ? `<figcaption>${esc(msg.legenda)}</figcaption>` : "");
-          b.querySelector("img").addEventListener("load", () => log.scrollTop = log.scrollHeight);
+          const media = b.querySelector("img, video");
+          media.addEventListener(msg.video ? "loadeddata" : "load", () => log.scrollTop = log.scrollHeight);
+          if (msg.video) { media.muted = true; media.play().catch(() => {}); }
         } else b.textContent = msg;
         log.appendChild(b);
         log.scrollTop = log.scrollHeight;
@@ -563,7 +590,7 @@
       for (const bloco of F.chat || []) {
         for (const m of bloco.cida) {
           if (current !== myStep) return;
-          st.textContent = typeof m === "object" ? "a enviar foto…" : "a escrever…";
+          st.textContent = typeof m === "object" ? (m.video ? "a enviar vídeo…" : "a enviar foto…") : "a escrever…";
           const typing = document.createElement("p");
           typing.className = "bubble bubble--cida bubble--typing";
           typing.innerHTML = "<i></i><i></i><i></i>";
@@ -633,6 +660,7 @@
     },
 
     offer() {
+      autoplayClips($app);
       if (window.fbq) window.fbq("track", "ViewContent", { content_name: C.curso.nome });
       $app.querySelectorAll(".js-cta").forEach((a) =>
         a.addEventListener("click", () => {

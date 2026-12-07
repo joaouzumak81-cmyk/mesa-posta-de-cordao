@@ -80,14 +80,15 @@ window.QUIZ_CONFIG = {
   // O título e a nota do ecrã 1 são abertura.titulo e abertura.tituloNota, acima.
   funil: {
     // Ecrã 1
-    sub: "Sem máquinas, sem ateliê e sem experiência: só cordão, cola quente e as tuas mãos.",
+    sub: "Sem máquinas, sem ateliê e sem experiência: só cordão, uma agulha de crochê ou cola quente, e as tuas mãos.",
     deslizar: "Desliza para começar",
 
-    // Ecrã 2: mini-vídeo da Cida. Vazio = o ecrã é saltado (não mostramos um vídeo que não existe).
-    // Põe o ficheiro em public/img/ (ex.: "video-cida.mp4") ou um link direto para um .mp4.
-    video: "", // TODO
-    videoCapa: "capa-inicio.webp",
-    videoTitulo: "Vê como faço um sousplat do zero 🎥",
+    // Ecrã 2: mini-vídeo. Vazio = o ecrã é saltado. Ficheiro em public/img/ ou link direto para um .mp4.
+    // Toca sempre sem som e em repetição. O vídeo atual é de outra artesã (partilhado com autorização):
+    // quando houver um vídeo da Cida, troca-o e muda o título e a nota.
+    video: "video-cordao-juta.mp4",
+    videoTitulo: "Vê como um rolo de cordão se transforma num sousplat 🎥",
+    videoNota: "Vídeo de outra artesã, partilhado com autorização.",
 
     // Ecrã 3. TODO: confirma que cada linha é verdade para o curso.
     naoPrecisas: {
@@ -102,26 +103,26 @@ window.QUIZ_CONFIG = {
 
     // Ecrã 4: o que ela já conhece e não resultou × o método do curso. TODO: dá o nome que a Cida usa.
     inimigos: [
-      { t: "Crochê e tricô", d: "Semanas para acabar uma peça e anos até ganhares mão." },
+      { t: "Comprar sousplats feitos", d: "Pagas caro por peças que podias fazer tu, à tua medida." },
       { t: "Revender produtos de catálogo", d: "Margem pequena e peças iguais às de toda a gente." },
     ],
     metodo: {
       nome: "Método Espiral de Cordão", // TODO
-      d: "Molde pronto, cordão enrolado em espiral e acabamento com cola quente: peças com ar de loja, feitas na mesa da cozinha.",
+      d: "Duas técnicas, passo a passo: crochê com cordão e cordão enrolado em espiral com cola quente. Peças com ar de loja, feitas na mesa da cozinha.",
     },
 
     // Ecrã 5: conversa com a Cida. Cada bloco: mensagens dela e a resposta rápida que a cliente toca.
-    // Uma mensagem pode ser uma foto: { foto: "pecas-1.webp", legenda: "…" } (ficheiro em public/img/).
-    // As fotos atuais são EXEMPLOS (imagens de IA): o texto diz "peças como estas", não "fiz isto".
-    // Quando tiveres fotos reais da Cida, troca-as e podes mudar o texto para "esta fiz eu".
+    // Uma mensagem pode ser uma foto { foto: "x.webp", legenda: "…" } ou um vídeo sem som { video: "x.mp4", legenda: "…" } (em public/img/).
+    // As fotos e vídeos atuais são de OUTRAS ARTESÃS (com autorização): o texto diz "peças como estas", não "fiz isto",
+    // e a legenda diz de quem é. Quando tiveres fotos reais da Cida, troca-as e podes mudar o texto para "esta fiz eu".
     chat: [
       { cida: ["Olá! Sou a Cida 🌸", "Posso mostrar-te como faço as minhas peças de cordão?"], resposta: "Sim, quero ver!" },
       {
         cida: [
           "Olha peças como estas, que vais aprender a fazer 👇",
-          { foto: "estilo-moderno.webp", legenda: "Caminho de mesa e sousplats minimalistas" },
-          { foto: "pecas-1.webp", legenda: "Sousplat com flores" },
-          "É simples: imprimes o molde, enrolas o cordão em espiral por cima e vais fixando com cola quente.",
+          { foto: "peca-branco-dourado.webp", legenda: "Sousplat em crochê, branco e dourado · foto de outra artesã" },
+          { foto: "peca-dourada.webp", legenda: "Sousplats em cordão dourado · foto de outra artesã" },
+          "Ensino-te duas técnicas: crochê com cordão, ponto a ponto, e cordão enrolado em espiral e fixado com cola quente.",
           "No fim, um acabamento bem feito e tens uma peça com ar de loja.",
         ],
         resposta: "E dá para vender?",
@@ -129,8 +130,8 @@ window.QUIZ_CONFIG = {
       {
         cida: [
           "Dá! No Natal faturei 3 000 € com as minhas peças. 🎄",
-          "E não são só peças clássicas. Também há modelos coloridos, como estes:",
-          { foto: "pecas-8.webp", legenda: "Sousplats coloridos" },
+          "E não são só peças clássicas. Também há modelos coloridos, como este:",
+          { video: "video-verde-azulado.mp4", legenda: "Sousplat bicolor em crochê · vídeo de outra artesã" },
           "No curso ensino-te também a pôr preço e a encontrar clientes.",
         ],
         resposta: "Quero saber mais",
@@ -174,6 +175,7 @@ window.QUIZ_CONFIG = {
   custos: [
     { item: "Pistola de cola quente, barras de cola e tesoura", valor: "cerca de 10 a 15 €" },
     { item: "Cordão (juta ou algodão) e cores para personalizar", valor: "cerca de 5 a 10 € por rolo" },
+    { item: "Agulha de crochê (para as peças em crochê)", valor: "cerca de 3 a 6 €" },
   ],
   custoMinimo: "25 €",
 
@@ -214,11 +216,15 @@ window.QUIZ_CONFIG = {
     // TODO: só se for verdade, ex.: { p: "Por quanto tempo tenho acesso?", r: "Para sempre: o acesso é vitalício." },
   ],
 
+  // Fotos (.webp) e vídeos sem som (.mp4) em public/img/. Um item pode ser { src, nota } para pôr uma etiqueta na peça.
+  // As atuais são de outras artesãs, com autorização (diz-o galeriaNota). As de IA levam a etiqueta "Ilustração".
   galeria: [
-    "pecas-1.webp", "pecas-2.webp", "pecas-3.webp",
-    "pecas-4.webp", "pecas-5.webp", "pecas-6.webp",
-    "pecas-7.webp", "pecas-8.webp", "pecas-9.webp",
+    "video-azul-dourado.mp4", "peca-branco-dourado.webp", "peca-flor.webp",
+    "video-caminho-natal.mp4", "peca-bege.webp", "peca-branca-pilha.webp",
+    "peca-coracoes.webp", "base-copo.webp", "peca-dourada.webp",
+    { src: "ano-novo-2.webp", nota: "Ilustração" }, { src: "ano-novo-1.webp", nota: "Ilustração" },
   ],
+  galeriaNota: "Peças de artesãs que nos deixaram partilhar o seu trabalho, para te inspirar. As marcadas como ilustração foram geradas por computador.",
 
   criadora: {
     nome: "Cida",
