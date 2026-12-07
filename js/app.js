@@ -177,6 +177,8 @@
       ${C.parcelas ? `<span>${esc(C.parcelas)}</span>` : ""}
     </div>`;
 
+  const payLine = () => (C.pagamentos ? `<p class="payline">🔒 ${esc(C.pagamentos)}</p>` : "");
+
   const VIEWS = {
     intro() {
       const A = C.abertura;
@@ -296,6 +298,12 @@
           ${pic(E.img, "1/1", `Peças ${E.plural}`, true)}
         </div>
 
+        <div class="offer offer--mini">
+          <p class="offer--mini__name">${esc(C.curso.nome)} · <strong>${esc(C.preco)}</strong></p>
+          <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero começar a fazer as minhas peças!</a>
+          ${payLine()}
+        </div>
+
         <div class="block">
           <h2>O que vais aprender</h2>
           ${checks(C.aprender)}
@@ -330,6 +338,7 @@
               : ""
           }
           <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero começar a fazer as minhas peças!</a>
+          ${payLine()}
           ${prazoValido() ? `<p class="deadline">Este preço é válido até ${esc(fmtPrazo())}.</p>` : ""}
           ${
             C.garantiaDias
@@ -376,11 +385,23 @@
             : ""
         }
 
-        <div class="offer offer--end">
+${
+          C.faq && C.faq.length
+            ? `<div class="block">
+                <h2>Perguntas frequentes</h2>
+                <div class="faq">${C.faq
+                  .map((f) => `<details><summary>${esc(f.p)}</summary><p>${esc(f.r.replace("{garantia}", C.garantiaDias))}</p></details>`)
+                  .join("")}</div>
+              </div>`
+            : ""
+        }
+
+                <div class="offer offer--end">
           <h2>${esc(C.curso.nome)}</h2>
           ${priceBox()}
           <a class="btn btn--big btn--cta js-cta" href="${esc(checkoutLink(C.checkoutUrl))}">Quero aprender agora</a>
-          ${C.garantiaDias ? `<p class="small muted">Garantia de ${C.garantiaDias} dias · Pagamento seguro</p>` : ""}
+          ${payLine()}
+          ${C.garantiaDias ? `<p class="small muted">Garantia de ${C.garantiaDias} dias</p>` : ""}
         </div>
 
         <button class="link-btn" id="restart">Refazer o quiz</button>

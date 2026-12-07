@@ -69,15 +69,16 @@ window.QUIZ_CONFIG = {
 
   // ---------- Etapa 9: oferta ----------
   // TODO: deixa só o que o curso tem de facto
+  // Primeiro o que ela vai conseguir fazer; no fim, as condições do curso.
   aprender: [
-    "Acesso vitalício",
-    "Videoaulas passo a passo",
     "Sousplats, individuais, caminhos de mesa, argolas e peças com flores",
     "Montagem e acabamento perfeito",
     "Cores e personalização",
     "Como fazer peças que duram anos",
-    "Ideias de posts e reels para atrair clientes",
     "Como vender as tuas peças",
+    "Ideias de posts e reels para atrair clientes",
+    "Videoaulas passo a passo",
+    "Acesso vitalício",
     "Certificado de conclusão",
     "Grupo VIP de alunas",
   ],
@@ -89,6 +90,19 @@ window.QUIZ_CONFIG = {
   ],
 
   entrega: "Recebes o acesso à área de membros (Hotmart) no teu email assim que o pagamento for confirmado.",
+
+  // Formas de pagamento mostradas junto aos botões. Põe só as que aparecem no checkout para Portugal.
+  // (MB WAY: acrescenta quando confirmares que aparece no checkout.)
+  pagamentos: "Paga com cartão, Multibanco ou PayPal · pagamento seguro Hotmart",
+
+  // Perguntas frequentes, antes do último botão. Só respostas verdadeiras.
+  faq: [
+    { p: "Como recebo o acesso?", r: "Logo após o pagamento ser confirmado, recebes um email da Hotmart com o acesso à área de membros." },
+    { p: "Consigo ver as aulas no telemóvel?", r: "Sim. Vês no telemóvel, no tablet ou no computador, pelo navegador ou pela app da Hotmart." },
+    { p: "Posso pagar por Multibanco?", r: "Sim. Recebes uma referência por email e, assim que a pagares, o acesso chega ao teu email." },
+    { p: "E se eu não gostar?", r: "Tens {garantia} dias de garantia: pedes o reembolso pela Hotmart e devolvemos-te o dinheiro." },
+    // TODO: só se for verdade, ex.: { p: "Por quanto tempo tenho acesso?", r: "Para sempre: o acesso é vitalício." },
+  ],
 
   galeria: [
     "pecas-1.webp", "pecas-2.webp", "pecas-3.webp",
