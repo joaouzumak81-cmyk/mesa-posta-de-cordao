@@ -12,49 +12,85 @@
   <link rel="stylesheet" href="css/style.css">
   <style>
     .thanks { padding-top: 40px; text-align: center; }
-    /* um sousplat em espiral, a peça do curso */
-    .thanks__coil {
-      width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%;
-      background: var(--espiral); box-shadow: 0 10px 24px rgba(38, 42, 31, .18);
-      animation: coil .9s cubic-bezier(.2, .8, .2, 1) both;
+
+    /* Selo do topo: visto verde (pago) ou relógio dourado (a aguardar Multibanco) */
+    .badge {
+      position: relative; width: 92px; height: 92px; margin: 0 auto 22px; border-radius: 50%;
+      display: grid; place-items: center; background: var(--cta); color: #fff;
+      box-shadow: 0 0 0 10px var(--oliva-claro), 0 14px 30px rgba(30, 158, 85, .3);
+      animation: badgeIn .55s cubic-bezier(.2, 1.5, .4, 1) both;
     }
-    @keyframes coil { from { transform: rotate(-200deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    .badge svg { width: 46px; height: 46px; }
+    .badge path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .5s .35s ease-out forwards; }
+    @keyframes badgeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .is-pendente .badge { background: var(--ouro); color: var(--ouro-ink); box-shadow: 0 0 0 10px #fbf0d8, 0 14px 30px rgba(183, 133, 31, .25); }
+    .is-pendente .badge path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+
     .thanks .lead { color: var(--muted); }
+
+    /* Abrir o email */
+    .mail { display: flex; gap: 10px; margin: 22px 0 0; }
+    .mail .btn { margin: 0; flex: 1; min-height: 52px; font-size: 16px; }
+    .mail .btn--line { background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); box-shadow: none; }
+    .mail .btn--line:hover { background: var(--cal); }
+
     .thanks__box {
-      margin: 28px 0 20px; padding: 24px 20px; text-align: left;
-      border: 1.5px solid transparent; border-radius: 22px;
-      background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--cordao) border-box;
+      margin: 24px 0 0; padding: 22px 20px; text-align: left;
+      background: var(--paper); border: 1.5px solid var(--line); border-radius: 20px;
     }
     .thanks__box h2 { font-size: 22px; margin-bottom: 4px; }
-    .thanks__box .steps { margin-top: 16px; gap: 16px; }
+    .thanks__box .steps { margin-top: 14px; gap: 16px; }
     .thanks__box .steps li { font-size: 16px; }
-    .thanks__help { padding: 0 8px; }
-    /* computador: boas-vindas à esquerda, passos à direita, tudo num só ecrã */
+    .steps li::before { background: var(--cta); }
+
+    /* Enquanto esperas */
+    .wait { margin: 14px 0 0; padding: 18px 20px; text-align: left; border-radius: 20px; background: var(--oliva-claro); }
+    .wait h3 { margin: 0 0 4px; font-size: 18px; }
+    .wait p { margin: 0 0 10px; font-size: 14.5px; color: var(--muted); }
+    .wait ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .wait li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--paper); font-size: 14.5px; }
+    .wait li strong { flex: none; color: var(--oliva); white-space: nowrap; }
+
+    .thanks__help { margin-top: 20px; padding: 0 8px; }
+
+    .confetti { position: fixed; z-index: 99; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: confetti 1.2s cubic-bezier(.2, .7, .4, 1) forwards; }
+    @keyframes confetti { to { transform: translate(var(--dx), calc(var(--dy) + 140px)) rotate(var(--rot)); opacity: 0; } }
+
+    /* computador: boas-vindas à esquerda, passos à direita */
     @media (min-width: 960px) {
       body { min-height: 100vh; display: grid; place-items: center; }
-      .app { max-width: 980px; width: calc(100% - 64px); margin: 40px auto; padding: 56px 64px; }
+      .app { max-width: 1000px; width: calc(100% - 64px); margin: 40px auto; padding: 56px 64px; }
       .thanks {
-        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); column-gap: 64px;
-        align-items: center; padding-top: 0; text-align: left;
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); column-gap: 56px;
+        align-items: start; padding-top: 0; text-align: left;
       }
       .thanks > * { grid-column: 1; }
-      .thanks__coil { width: 112px; height: 112px; margin: 0 0 28px; }
+      .badge { margin: 0 0 26px 10px; }
       .thanks h1 { font-size: 44px; }
       .thanks .lead { font-size: 19px; }
-      .thanks__box { grid-column: 2; grid-row: 1 / span 4; margin: 0; padding: 28px 28px 30px; }
+      .thanks__side { grid-column: 2; grid-row: 1 / span 6; }
+      .thanks__box { margin: 0; }
+      .mail { max-width: 420px; }
       .thanks__help { padding: 0; max-width: 30em; }
     }
-    /* a aguardar pagamento: o sousplat ainda não está fechado */
-    .is-pendente .thanks__coil { -webkit-mask: conic-gradient(#000 0 70%, transparent 70% 100%); mask: conic-gradient(#000 0 70%, transparent 70% 100%); }
   </style>
 </head>
 <body>
   <main class="app">
     <section class="screen thanks">
-      <div class="thanks__coil" aria-hidden="true"></div>
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path id="badgeIcon" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
       <h1>Obrigada pela tua compra!</h1>
-      <p class="lead">Sê muito bem-vinda ao curso <strong id="nomeCurso">Mesa Posta de Cordão</strong>.</p>
+      <p class="lead">Sê muito bem-vinda ao curso <strong id="nomeCurso">Mesa Posta de Cordão</strong>. 🤎</p>
 
+      <div class="mail">
+        <a class="btn btn--cta" href="https://mail.google.com/" target="_blank" rel="noopener">Abrir o Gmail</a>
+        <a class="btn btn--line" href="https://outlook.live.com/mail/" target="_blank" rel="noopener">Abrir o Outlook</a>
+      </div>
+
+      <div class="thanks__side">
       <div class="thanks__box">
         <h2>E agora?</h2>
         <ol class="steps">
@@ -62,6 +98,13 @@
           <li>Não encontras? Procura também nas pastas <em>Spam</em> e <em>Promoções</em>.</li>
           <li><strong>Pagaste por Multibanco?</strong> O acesso chega quando o pagamento for confirmado, normalmente até 1 dia útil depois de pagares a referência.</li>
         </ol>
+      </div>
+
+      <div class="wait" id="wait" hidden>
+        <h3>Enquanto esperas, separa o material ✂️</h3>
+        <p>É tudo o que precisas para a primeira peça:</p>
+        <ul id="waitList"></ul>
+      </div>
       </div>
 
       <p class="muted small thanks__help">Ficou alguma dúvida? Escreve para o email de suporte que vem no email da Hotmart e nós ajudamos-te.</p>
@@ -72,20 +115,55 @@
   <script>
     (function () {
       var C = window.QUIZ_CONFIG || {};
-      if (C.curso && C.curso.nome) document.getElementById("nomeCurso").textContent = C.curso.nome;
+      var nome = (C.curso && C.curso.nome) || "";
+      if (nome) document.getElementById("nomeCurso").textContent = nome;
       if (C.entrega) document.getElementById("entrega").textContent = C.entrega;
 
+      // Material para a primeira peça (config.custos)
+      if (C.custos && C.custos.length) {
+        var ul = document.getElementById("waitList");
+        C.custos.forEach(function (c) {
+          var li = document.createElement("li");
+          var s = document.createElement("span"); s.textContent = c.item;
+          var b = document.createElement("strong"); b.textContent = c.valor;
+          li.appendChild(s); li.appendChild(b); ul.appendChild(li);
+        });
+        document.getElementById("wait").hidden = false;
+      }
+
+      var pendente = new URLSearchParams(location.search).get("estado") === "pendente";
+
       // A Hotmart manda para obrigado.html?estado=pendente quando o pagamento ainda não foi feito (ex.: referência Multibanco)
-      if (new URLSearchParams(location.search).get("estado") === "pendente") {
-        document.title = "Falta só o pagamento · " + ((C.curso && C.curso.nome) || "");
+      if (pendente) {
+        document.title = "Falta só o pagamento · " + nome;
         document.body.classList.add("is-pendente");
+        document.getElementById("badgeIcon").setAttribute("d", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z");
         document.querySelector("h1").textContent = "Falta só concluir o pagamento!";
         document.querySelector(".lead").innerHTML = "A tua inscrição no curso <strong></strong> está reservada.";
-        document.querySelector(".lead strong").textContent = (C.curso && C.curso.nome) || "";
+        document.querySelector(".lead strong").textContent = nome;
         document.querySelector(".thanks__box ol").innerHTML =
           "<li><strong>Paga a referência Multibanco</strong> que recebeste por email (no multibanco ou no homebanking). Tens até à data indicada na referência.</li>" +
           "<li>Assim que o pagamento for confirmado, recebes no teu email o acesso à área de membros.</li>" +
           "<li>Não encontras o email? Procura também nas pastas <em>Spam</em> e <em>Promoções</em>.</li>";
+      } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Confetes só na compra aprovada
+        setTimeout(function () {
+          var r = document.querySelector(".badge").getBoundingClientRect();
+          var cores = ["#e0a93b", "#1e9e55", "#ffd877", "#1e7a45", "#ffffff", "#f08a5d"];
+          for (var k = 0; k < 60; k++) {
+            var p = document.createElement("i");
+            p.className = "confetti";
+            p.style.left = r.left + r.width / 2 + "px";
+            p.style.top = r.top + r.height / 2 + "px";
+            p.style.background = cores[k % cores.length];
+            var a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+            p.style.setProperty("--dx", Math.cos(a) * d + "px");
+            p.style.setProperty("--dy", Math.sin(a) * d - 70 + "px");
+            p.style.setProperty("--rot", Math.random() * 720 - 360 + "deg");
+            document.body.appendChild(p);
+            setTimeout(p.remove.bind(p), 1300);
+          }
+        }, 450);
       }
 
       // Só PageView. A compra (Purchase) é registada pela integração do Meta Pixel na Hotmart,
