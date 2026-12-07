@@ -244,7 +244,7 @@
   function confetti(anchor, n = 40) {
     if (reduceMotion) return;
     const r = anchor.getBoundingClientRect();
-    const colors = ["#d3a04a", "#46562c", "#e6bb6a", "#a8332a", "#ffffff", "#b98b4c"];
+    const colors = ["#e0a93b", "#1e9e55", "#ffd877", "#1e7a45", "#ffffff", "#f08a5d"];
     for (let k = 0; k < n; k++) {
       const p = document.createElement("i");
       p.className = "confetti";
@@ -547,22 +547,28 @@
       const st = document.getElementById("chatSt");
       const nx = document.getElementById("chatNext");
       const myStep = current;
-      const add = (txt, who) => {
-        const b = document.createElement("p");
+      const add = (msg, who) => {
+        const b = document.createElement(typeof msg === "object" ? "figure" : "p");
         b.className = `bubble bubble--${who}`;
-        b.textContent = txt;
+        if (typeof msg === "object") {
+          b.classList.add("bubble--foto");
+          b.innerHTML =
+            `<img src="img/${esc(msg.foto)}" alt="${esc(msg.legenda || "")}" onerror="this.closest('figure').remove()">` +
+            (msg.legenda ? `<figcaption>${esc(msg.legenda)}</figcaption>` : "");
+          b.querySelector("img").addEventListener("load", () => log.scrollTop = log.scrollHeight);
+        } else b.textContent = msg;
         log.appendChild(b);
-        b.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+        log.scrollTop = log.scrollHeight;
       };
       for (const bloco of F.chat || []) {
         for (const m of bloco.cida) {
           if (current !== myStep) return;
-          st.textContent = "a escrever…";
+          st.textContent = typeof m === "object" ? "a enviar foto…" : "a escrever…";
           const typing = document.createElement("p");
           typing.className = "bubble bubble--cida bubble--typing";
           typing.innerHTML = "<i></i><i></i><i></i>";
           log.appendChild(typing);
-          await wait(700 + Math.min(m.length * 18, 1400));
+          await wait(typeof m === "object" ? 1100 : 700 + Math.min(m.length * 18, 1400));
           typing.remove();
           st.textContent = "online";
           add(m, "cida");

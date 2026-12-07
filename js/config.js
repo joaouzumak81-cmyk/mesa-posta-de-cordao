@@ -111,17 +111,28 @@ window.QUIZ_CONFIG = {
     },
 
     // Ecrã 5: conversa com a Cida. Cada bloco: mensagens dela e a resposta rápida que a cliente toca.
+    // Uma mensagem pode ser uma foto: { foto: "pecas-1.webp", legenda: "…" } (ficheiro em public/img/).
+    // As fotos atuais são EXEMPLOS (imagens de IA): o texto diz "peças como estas", não "fiz isto".
+    // Quando tiveres fotos reais da Cida, troca-as e podes mudar o texto para "esta fiz eu".
     chat: [
       { cida: ["Olá! Sou a Cida 🌸", "Posso mostrar-te como faço as minhas peças de cordão?"], resposta: "Sim, quero ver!" },
       {
         cida: [
+          "Olha peças como estas, que vais aprender a fazer 👇",
+          { foto: "estilo-moderno.webp", legenda: "Caminho de mesa e sousplats minimalistas" },
+          { foto: "pecas-1.webp", legenda: "Sousplat com flores" },
           "É simples: imprimes o molde, enrolas o cordão em espiral por cima e vais fixando com cola quente.",
-          "No fim, um acabamento bem feito e tens um sousplat com ar de loja.",
+          "No fim, um acabamento bem feito e tens uma peça com ar de loja.",
         ],
         resposta: "E dá para vender?",
       },
       {
-        cida: ["Dá! No Natal faturei 3 000 € com as minhas peças. 🎄", "No curso ensino-te também a pôr preço e a encontrar clientes."],
+        cida: [
+          "Dá! No Natal faturei 3 000 € com as minhas peças. 🎄",
+          "E não são só peças clássicas. Também há modelos coloridos, como estes:",
+          { foto: "pecas-8.webp", legenda: "Sousplats coloridos" },
+          "No curso ensino-te também a pôr preço e a encontrar clientes.",
+        ],
         resposta: "Quero saber mais",
       },
     ],
