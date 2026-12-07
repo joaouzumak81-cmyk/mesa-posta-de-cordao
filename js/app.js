@@ -101,25 +101,39 @@
       prev.disabled = sc.scrollLeft < 4;
       next.disabled = atEnd();
     };
-    prev.addEventListener("click", () => { stop(); go(idx() - 1); });
-    next.addEventListener("click", () => { stop(); go(idx() + 1); });
+    prev.addEventListener("click", () => { pause(); go(idx() - 1); });
+    next.addEventListener("click", () => { pause(); go(idx() + 1); });
     sc.addEventListener("scroll", sync, { passive: true });
     sc.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") { e.preventDefault(); stop(); go(idx() + 1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); stop(); go(idx() - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); pause(); go(idx() + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); pause(); go(idx() - 1); }
     });
-    let timer = null;
+    // Passagem automática: corre sempre que a galeria está à vista.
+    // Quando a pessoa toca, arrasta ou usa as setas, pausa e volta a andar 6 s depois.
+    // Com "reduzir movimento" ligado no sistema, continua a passar, mas salta sem animação.
+    let timer = null, resume = null, visible = false;
     const stop = () => { clearInterval(timer); timer = null; };
-    ["pointerdown", "wheel", "touchstart", "focusin"].forEach((ev) => sc.addEventListener(ev, stop, { passive: true }));
-    root.addEventListener("mouseenter", stop);
-    if (!reduceMotion) {
-      const io = new IntersectionObserver(([e]) => {
-        if (e.isIntersecting && !timer && !root.dataset.touched) timer = setInterval(() => (atEnd() ? go(0) : go(idx() + 1)), 3200);
-        else if (!e.isIntersecting) stop();
-      }, { threshold: 0.5 });
-      io.observe(sc);
-      ["pointerdown", "wheel", "touchstart", "focusin", "mouseenter"].forEach((ev) => (ev === "mouseenter" ? root : sc).addEventListener(ev, () => (root.dataset.touched = "1"), { passive: true }));
-    }
+    const play = () => {
+      if (timer || !visible) return;
+      timer = setInterval(() => (atEnd() ? go(0) : go(idx() + 1)), 3000);
+    };
+    const pause = () => { stop(); clearTimeout(resume); resume = setTimeout(play, 6000); };
+    ["pointerdown", "wheel", "touchstart"].forEach((ev) => sc.addEventListener(ev, pause, { passive: true }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : stop(); }, { threshold: 0.3 }).observe(sc);
+
+    // Carrega já as fotos e os vídeos seguintes, para não aparecerem caixas vazias quando a galeria passa
+    const warm = () => {
+      const i = idx();
+      items.slice(i, i + 3).forEach((it) => {
+        const img = it.querySelector("img[loading=lazy]");
+        if (img) img.loading = "eager";
+        const v = it.querySelector("video");
+        if (v && v.preload === "none") v.preload = "metadata";
+      });
+    };
+    sc.addEventListener("scroll", warm, { passive: true });
+    items.forEach((it) => { const img = it.querySelector("img[loading=lazy]"); if (img) img.loading = "eager"; });
+    warm();
     sync();
   };
 
