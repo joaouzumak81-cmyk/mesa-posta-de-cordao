@@ -325,3 +325,59 @@ body:has(.promo:not([hidden])) .topbar { top: 38px; }
 .faq details[open] summary::after { content: "–"; }
 .faq details p { margin: 8px 0 0; }
 .creator + .copy { margin-top: 14px; }
+
+/* ---------- Computador (ecrãs largos) ----------
+ * A página fica como um individual pousado numa mesa de linho.
+ * Abertura e oferta: duas colunas (texto e botão à esquerda, foto à direita).
+ * Perguntas: continuam numa coluna estreita, para não dispersar.
+ */
+@media (min-width: 960px) {
+  body {
+    background-color: #ebe7dd;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(120, 100, 60, .05) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(120, 100, 60, .04) 0 1px, transparent 1px 5px);
+  }
+  .app {
+    max-width: 640px; margin: 28px auto 64px; padding: 40px 56px 56px;
+    background: var(--cal); border-radius: 24px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 24px 60px rgba(38, 42, 31, .12);
+  }
+  .topbar { max-width: 640px; margin-top: 20px; padding: 14px 24px; border-radius: 16px; background: color-mix(in srgb, var(--cal) 94%, transparent); }
+  .topbar + .app { margin-top: 12px; }
+  .options .option { padding: 19px 20px; }
+  .btn:not(.btn--big) { max-width: 360px; margin-left: auto; margin-right: auto; }
+
+  /* abertura e oferta mais largas */
+  body[data-step="intro"] .app, body[data-step="offer"] .app { max-width: 1080px; padding: 56px 64px 64px; }
+  body[data-step="offer"] .topbar, body[data-step="intro"] .topbar { max-width: 1080px; }
+
+  .intro {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: 64px; align-items: start; padding-top: 0;
+  }
+  .intro > * { grid-column: 1; }
+  .intro > .pic:first-of-type { grid-column: 2; grid-row: 1 / span 6; margin: 0; }
+  .intro h1 { font-size: 40px; }
+  .intro > .intro__cta { text-align: left; }
+  .intro > p { font-size: 18px; max-width: 34em; }
+  .intro > .btn { max-width: 360px; }
+  .intro .hello { margin-top: 28px; }
+  .intro > .intro__h, .intro > .checklist, .intro > .intro__cta { grid-column: 1; }
+  .intro > .pic:last-of-type { grid-column: 2; grid-row: 7 / span 5; margin-top: 36px; }
+  .intro .checklist { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+
+  .screen--offer {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); column-gap: 64px; align-items: start;
+  }
+  .screen--offer > * { grid-column: 1 / -1; width: 100%; max-width: 640px; justify-self: center; }
+  .screen--offer .offer-hero { display: contents; }
+  .screen--offer .offer-hero > * { grid-column: 1; text-align: left; max-width: none; }
+  .screen--offer .offer-hero > .eyebrow { margin-top: 8px; }
+  .screen--offer .offer-hero h1 { font-size: 42px; }
+  .screen--offer .offer-hero > .pic { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+  .screen--offer > .offer--mini { grid-column: 1; justify-self: stretch; max-width: none; margin-top: 8px; }
+  .screen--offer .offer { padding: 32px 36px 28px; }
+
+  .gallery { gap: 12px; }
+  .sticky-cta { display: none; }
+}
